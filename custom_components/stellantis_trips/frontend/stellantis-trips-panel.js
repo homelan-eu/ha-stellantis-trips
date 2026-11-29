@@ -299,7 +299,9 @@ class StellantisTripsPanel extends HTMLElement {
     const el = this.shadowRoot.getElementById("map");
     if (!this._map) {
       L.Icon.Default.prototype.options.imagePath = `${BASE}vendor/images/`;
-      this._map = L.map(el, { worldCopyJump: true }).setView([52.1, 5.3], 7);
+      this._map = L.map(el, { worldCopyJump: true, attributionControl: false }).setView([52.1, 5.3], 7);
+      // Keep the required map-data credit, drop Leaflet's own "Leaflet" prefix link.
+      L.control.attribution({ prefix: false }).addTo(this._map);
       this._layer = L.layerGroup().addTo(this._map);
     }
     // Tiles come from Home Assistant itself: since 2026.11 its own map card uses the core

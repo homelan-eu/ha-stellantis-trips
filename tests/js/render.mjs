@@ -64,6 +64,8 @@ for (const [lang, scheme] of [["nl", "light"], ["en", "dark"]]) {
   check(tileUrls.length > 0 && tileUrls.every((u) => new URL(u).pathname.startsWith("/api/map_tiles/raster/") && u.includes("token=TESTTOKEN")), `${lang}: tiles come from HA's own tile endpoint with its token (${tileUrls.length})`);
   check(tileUrls.every((u) => !u.includes("cartocdn") && !u.includes("openstreetmap.org")), `${lang}: no external tile servers`);
   check((await page.evaluate(() => getComputedStyle(document.querySelector("stellantis-trips-panel").shadowRoot.querySelector(".leaflet-tile-pane")).filter !== "none")) === (scheme === "dark"), `${lang}/${scheme}: dark theme filters the tiles`);
+  const credit = await page.evaluate(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelector(".leaflet-control-attribution")?.textContent || "");
+  check(credit.includes("OpenStreetMap") && !credit.includes("Leaflet"), `${lang}: map credit shows OpenStreetMap but no "Leaflet" prefix (${credit.trim()})`);
   check(helperUrls.length >= 2 && helperUrls.every((u) => u.includes("?v=9.9.9")), `${lang}: helper files carry the version (${helperUrls.length})`);
   // map: markers appear, selecting a trip narrows it, clicking again restores
   await page.waitForFunction(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll(".leaflet-marker-icon, .leaflet-interactive").length > 0);
