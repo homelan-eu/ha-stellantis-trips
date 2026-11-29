@@ -53,14 +53,24 @@
         "data": {
           "scan_interval": "Update interval (minutes)",
           "store_locations": "Store start and stop coordinates of trips",
-          "show_panel": "Show the Trips panel in the sidebar",
-          "show_map": "Show a map in the Trips panel (loads map tiles from OpenStreetMap)"
+          "show_panel": "Show the Trips panel in the sidebar"
         },
         "data_description": {
           "scan_interval": "How often to check for new trips.",
           "store_locations": "Off by default. Coordinates are stored in Home Assistant's storage only.",
-          "show_panel": "On by default. Turn off if you only want the sensors and calendar.",
-          "show_map": "Off by default. Needs the coordinates option. The map loads tiles from OpenStreetMap, so your browser contacts that server."
+          "show_panel": "On by default. Turn off if you only want the sensors and calendar."
+        }
+      },
+      "location": {
+        "title": "Position and map",
+        "description": "These options only exist because coordinates are stored.",
+        "data": {
+          "show_map": "Show a map in the Trips panel",
+          "live_position": "Use the car's current position"
+        },
+        "data_description": {
+          "show_map": "Off by default. The map loads tiles from OpenStreetMap, so your browser contacts that server.",
+          "live_position": "Off by default: the position is then where the newest trip ended. When on, every update makes one extra call to the Stellantis API per vehicle to read the car's current position. If that call fails, the end of the newest trip is used."
         }
       }
     }

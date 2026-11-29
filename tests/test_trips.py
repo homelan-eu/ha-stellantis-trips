@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import unittest
 from datetime import UTC, datetime
+from typing import ClassVar
 
 from support import load, raw_trip
 
@@ -153,6 +154,47 @@ class SummaryTests(unittest.TestCase):
         # 33.8 km driven, but only the trip with energy counts for the average
         self.assertEqual(summary["distance_30d_km"], 33.8)
         self.assertEqual(summary["consumption_30d_kwh_100km"], 19.41)
+
+
+class StatusPositionTests(unittest.TestCase):
+    BODY: ClassVar[dict] = {
+        "lastPosition": {
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [4.7683, 52.3105, 12.0]},
+            "properties": {"updatedAt": "2026-11-29T16:20:00Z", "heading": 90},
+        }
+    }
+
+    def test_parses_geojson_lon_lat_order_and_ignores_altitude(self):
+        pos = trips.parse_status_position(self.BODY)
+        self.assertEqual((pos["latitude"], pos["longitude"]), (52.3105, 4.7683))
+        self.assertEqual(pos["at"], "2026-11-29T16:20:00+00:00")
+        self.assertEqual(pos["source"], "live")
+
+    def test_missing_or_broken_is_none(self):
+        for bad in (
+            None,
+            {},
+            {"lastPosition": None},
+            {"lastPosition": {}},
+            {"lastPosition": {"geometry": {"coordinates": [4.89]}}},
+            {"lastPosition": {"geometry": {"coordinates": ["a", "b"]}}},
+            {"lastPosition": {"geometry": {"coordinates": [4.89, 95.0]}}},
+            {"lastPosition": {"geometry": {"coordinates": [200.0, 51.0]}}},
+        ):
+            self.assertIsNone(trips.parse_status_position(bad), bad)
+
+    def test_no_timestamp_is_still_a_position(self):
+        body = {"lastPosition": {"geometry": {"coordinates": [4.8926, 52.3731]}}}
+        self.assertIsNone(trips.parse_status_position(body)["at"])
+
+    def test_summary_prefers_live_over_last_trip(self):
+        store = {}
+        t = trips.normalize_trip(raw_trip(1), store_locations=True)
+        store[t["id"]] = t
+        self.assertEqual(trips.summarize(store)["position"]["source"], "last_trip")
+        live = trips.parse_status_position(self.BODY)
+        self.assertEqual(trips.summarize(store, live=live)["position"]["source"], "live")
 
 
 if __name__ == "__main__":

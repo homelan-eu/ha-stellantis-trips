@@ -249,5 +249,23 @@ class TripsTests(unittest.TestCase):
         self.assertEqual(run(client.async_get_trips("veh-1")), [])
 
 
+class PositionTests(unittest.TestCase):
+    def test_status_call_and_parse(self):
+        body = {"lastPosition": {"geometry": {"coordinates": [4.7683, 52.3105]}, "properties": {}}}
+        client, session = make([(200, body)], tokens(600))
+        pos = run(client.async_get_position("veh-1"))
+        self.assertEqual((pos["latitude"], pos["longitude"]), (52.3105, 4.7683))
+        self.assertIn("/vehicles/veh-1/status?", session.calls[0][1])
+
+    def test_no_position_in_answer(self):
+        client, _ = make([(200, {"battery": {}})], tokens(600))
+        self.assertIsNone(run(client.async_get_position("veh-1")))
+
+    def test_errors_propagate_as_api_errors(self):
+        client, _ = make([(503, None)], tokens(600))
+        with self.assertRaises(api.ApiError):
+            run(client.async_get_position("veh-1"))
+
+
 if __name__ == "__main__":
     unittest.main()

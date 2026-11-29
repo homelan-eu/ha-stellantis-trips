@@ -21,6 +21,7 @@ from typing import Any
 from urllib.parse import parse_qs, quote, urlparse
 
 from .const import HISTORY_START, MAX_PAGES, TRIPS_URL, VEHICLES_URL
+from .trips import parse_status_position
 
 REFRESH_MARGIN = timedelta(minutes=5)
 _CODE_RE = re.compile(r"^[A-Za-z0-9._~-]{8,}$")
@@ -256,6 +257,11 @@ class StellantisClient:
         body = await self._get(f"{VEHICLES_URL}?{_query(self._common())}")
         vehicles = ((body or {}).get("_embedded") or {}).get("vehicles") or []
         return [v for v in vehicles if v.get("id")]
+
+    async def async_get_position(self, vehicle_id: str) -> dict[str, Any] | None:
+        """Current position of the vehicle (one extra API call), or None."""
+        url = f"{VEHICLES_URL}/{vehicle_id}/status?{_query(self._common())}"
+        return parse_status_position(await self._get(url))
 
     async def async_get_trips(
         self, vehicle_id: str, since: datetime | str | None = None

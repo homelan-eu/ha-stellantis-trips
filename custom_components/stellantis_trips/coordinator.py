@@ -14,9 +14,11 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .api import ApiError, AuthError, RateLimitError, StellantisClient
 from .const import (
+    CONF_LIVE_POSITION,
     CONF_SCAN_INTERVAL,
     CONF_STORE_LOCATIONS,
     CONF_VEHICLES,
+    DEFAULT_LIVE_POSITION,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_STORE_LOCATIONS,
     DOMAIN,
@@ -49,6 +51,7 @@ class TripsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}"
         )
         self._full_refresh = False
+        self.live_positions: dict[str, dict[str, Any]] = {}
 
     async def async_load(self) -> None:
         """Load the stored history (call before the first refresh)."""
@@ -102,8 +105,33 @@ class TripsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         finally:
             if changed:
                 self._store.async_delay_save(self._data_to_save, 10)
+        await self._async_update_live_positions(store_locations)
         now = datetime.now(UTC)
         return {
-            vid: {**summarize(store, now), "last_success_at": now}
+            vid: {
+                **summarize(store, now, self.live_positions.get(vid)),
+                "last_success_at": now,
+            }
             for vid, store in self.trips.items()
         }
+
+    async def _async_update_live_positions(self, store_locations: bool) -> None:
+        """Optional extra call per vehicle. A failure here never fails the trip update."""
+        wanted = store_locations and self.config_entry.options.get(
+            CONF_LIVE_POSITION, DEFAULT_LIVE_POSITION
+        )
+        if not wanted:
+            self.live_positions = {}
+            return
+        for vehicle in self.vehicles:
+            try:
+                position = await self.client.async_get_position(vehicle["id"])
+            except AuthError as err:
+                raise ConfigEntryAuthFailed(str(err)) from err
+            except (RateLimitError, ApiError) as err:
+                _LOGGER.debug("Could not read the current position: %s", err)
+                continue  # keep the previous live position, if any
+            if position:
+                self.live_positions[vehicle["id"]] = position
+            else:
+                self.live_positions.pop(vehicle["id"], None)

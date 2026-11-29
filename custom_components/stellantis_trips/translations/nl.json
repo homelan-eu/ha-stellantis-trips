@@ -53,14 +53,24 @@
         "data": {
           "scan_interval": "Ververstijd (minuten)",
           "store_locations": "Begin- en eindcoördinaten van ritten bewaren",
-          "show_panel": "Paneel Ritten in de zijbalk tonen",
-          "show_map": "Kaart in het paneel Ritten tonen (laadt kaarttegels van OpenStreetMap)"
+          "show_panel": "Paneel Ritten in de zijbalk tonen"
         },
         "data_description": {
           "scan_interval": "Hoe vaak er op nieuwe ritten wordt gecontroleerd.",
           "store_locations": "Standaard uit. Coördinaten staan alleen in de opslag van Home Assistant.",
-          "show_panel": "Standaard aan. Zet uit als je alleen de sensoren en de kalender wilt.",
-          "show_map": "Standaard uit. Werkt alleen met de optie voor coördinaten. De kaart laadt tegels van OpenStreetMap, dus je browser maakt verbinding met die server."
+          "show_panel": "Standaard aan. Zet uit als je alleen de sensoren en de kalender wilt."
+        }
+      },
+      "location": {
+        "title": "Positie en kaart",
+        "description": "Deze opties bestaan alleen omdat coördinaten worden bewaard.",
+        "data": {
+          "show_map": "Kaart in het paneel Ritten tonen",
+          "live_position": "Actuele positie van de auto gebruiken"
+        },
+        "data_description": {
+          "show_map": "Standaard uit. De kaart laadt tegels van OpenStreetMap, dus je browser maakt verbinding met die server.",
+          "live_position": "Standaard uit: de positie is dan waar de laatste rit eindigde. Staat dit aan, dan doet elke update één extra aanroep per voertuig naar de Stellantis-API om de actuele positie te lezen. Mislukt die aanroep, dan wordt het einde van de laatste rit gebruikt."
         }
       }
     }

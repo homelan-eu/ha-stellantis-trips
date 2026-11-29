@@ -159,6 +159,27 @@ def event_fields(trip: Trip) -> tuple[str, str]:
     return summary, "\n".join(lines)
 
 
+def parse_status_position(body: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Current position from a vehicle status answer (GeoJSON ``lastPosition``)."""
+    position = (body or {}).get("lastPosition")
+    if not isinstance(position, dict):
+        return None
+    try:
+        lon, lat = position["geometry"]["coordinates"][:2]
+        lat, lon = float(lat), float(lon)
+    except (KeyError, TypeError, ValueError, IndexError):
+        return None
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return None
+    updated = parse_dt((position.get("properties") or {}).get("updatedAt"))
+    return {
+        "latitude": lat,
+        "longitude": lon,
+        "at": updated.isoformat() if updated else None,
+        "source": "live",
+    }
+
+
 def last_position(store: TripStore) -> dict[str, Any] | None:
     """Where the car was last seen: the stop point of the newest trip that has one."""
     for trip in reversed(sorted_trips(store)):
@@ -167,7 +188,7 @@ def last_position(store: TripStore) -> dict[str, Any] | None:
                 "latitude": trip["stop_lat"],
                 "longitude": trip["stop_lon"],
                 "at": trip.get("stopped_at") or trip["started_at"],
-                "trip_id": trip["id"],
+                "source": "last_trip",
             }
     return None
 
@@ -176,7 +197,9 @@ def _sum(trips: list[Trip], key: str) -> float:
     return sum(t[key] for t in trips if t.get(key) is not None)
 
 
-def summarize(store: TripStore, now: datetime | None = None) -> dict[str, Any]:
+def summarize(
+    store: TripStore, now: datetime | None = None, live: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """Aggregate numbers for the sensors."""
     now = now or datetime.now(UTC)
     ordered = sorted_trips(store)
@@ -187,7 +210,7 @@ def summarize(store: TripStore, now: datetime | None = None) -> dict[str, Any]:
     dist_measured = _sum(measured, "distance_km")
     return {
         "last": ordered[-1] if ordered else None,
-        "position": last_position(store),
+        "position": live or last_position(store),
         "trips_total": len(ordered),
         "distance_total_km": round(_sum(ordered, "distance_km"), 1),
         "trips_30d": len(window),

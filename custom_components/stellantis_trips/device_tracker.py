@@ -56,5 +56,8 @@ class PositionTracker(TripsEntity, TrackerEntity):
         position = self._summary.get("position")
         if not position:
             return {}
-        at: datetime | None = parse_dt(position["at"])
-        return {"position_from_end_of_trip_at": at.isoformat() if at else None}
+        at: datetime | None = parse_dt(position.get("at"))
+        return {
+            "position_source": position["source"],  # "live" or "last_trip"
+            "position_at": at.isoformat() if at else None,
+        }

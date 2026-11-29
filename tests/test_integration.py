@@ -384,7 +384,8 @@ async def test_options_flow_changes_interval_and_reloads(hass: HomeAssistant) ->
     assert result["step_id"] == "init"
     with patch(f"{CLIENT}.async_get_trips", new=AsyncMock(return_value=[])):
         result = await hass.config_entries.options.async_configure(
-            result["flow_id"], {CONF_SCAN_INTERVAL: 60, CONF_STORE_LOCATIONS: True}
+            result["flow_id"],
+            {CONF_SCAN_INTERVAL: 60, CONF_STORE_LOCATIONS: False, "show_panel": True},
         )
         await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -449,7 +450,8 @@ async def test_position_tracker_follows_newest_trip_with_a_stop_point(hass: Home
     assert state.attributes["latitude"] == 52.0799
     assert state.attributes["longitude"] == 4.3113
     assert state.attributes["source_type"] == "gps"
-    assert "position_from_end_of_trip_at" in state.attributes
+    assert state.attributes["position_source"] == "last_trip"
+    assert state.attributes["position_at"]
 
 
 async def test_position_tracker_has_no_position_when_locations_are_off(hass: HomeAssistant) -> None:
@@ -464,3 +466,102 @@ async def test_diagnostics_hide_position(hass: HomeAssistant) -> None:
     await setup_entry(hass, entry, [recent_trip(1, 5)])
     text = str(await async_get_config_entry_diagnostics(hass, entry))
     assert "52.3791" not in text and "4.9003" not in text
+
+
+LIVE = {"latitude": 51.92, "longitude": 4.486, "at": "2026-11-29T16:20:00+00:00", "source": "live"}
+
+
+async def _setup_with_position(hass: HomeAssistant, options: dict, position):
+    entry = make_entry(**options)
+    entry.add_to_hass(hass)
+    with (
+        patch(f"{CLIENT}.async_get_trips", new=AsyncMock(return_value=[recent_trip(1, 5)])),
+        patch(f"{CLIENT}.async_get_position", new=position) as call,
+    ):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    return entry, call
+
+
+async def test_live_position_is_off_by_default_and_makes_no_extra_call(hass: HomeAssistant) -> None:
+    _, call = await _setup_with_position(
+        hass, {CONF_STORE_LOCATIONS: True}, AsyncMock(return_value=LIVE)
+    )
+    call.assert_not_awaited()
+    state = hass.states.get(entity_id(hass, "device_tracker", "position"))
+    assert state.attributes["position_source"] == "last_trip"
+
+
+async def test_live_position_needs_the_locations_option(hass: HomeAssistant) -> None:
+    _, call = await _setup_with_position(
+        hass, {"live_position": True}, AsyncMock(return_value=LIVE)
+    )
+    call.assert_not_awaited()
+
+
+async def test_live_position_is_used_when_enabled(hass: HomeAssistant) -> None:
+    _, call = await _setup_with_position(
+        hass, {CONF_STORE_LOCATIONS: True, "live_position": True}, AsyncMock(return_value=LIVE)
+    )
+    call.assert_awaited_once()
+    state = hass.states.get(entity_id(hass, "device_tracker", "position"))
+    assert (state.attributes["latitude"], state.attributes["longitude"]) == (51.92, 4.486)
+    assert state.attributes["position_source"] == "live"
+
+
+async def test_live_position_failure_falls_back_and_does_not_fail_the_update(
+    hass: HomeAssistant,
+) -> None:
+    entry, _ = await _setup_with_position(
+        hass,
+        {CONF_STORE_LOCATIONS: True, "live_position": True},
+        AsyncMock(side_effect=ApiError("down")),
+    )
+    assert entry.state is ConfigEntryState.LOADED
+    state = hass.states.get(entity_id(hass, "device_tracker", "position"))
+    assert state.attributes["position_source"] == "last_trip"
+    assert hass.states.get(entity_id(hass, "sensor", "trips_total")).state == "1"
+
+
+async def test_live_position_auth_error_starts_reauth(hass: HomeAssistant) -> None:
+    entry, _ = await _setup_with_position(
+        hass,
+        {CONF_STORE_LOCATIONS: True, "live_position": True},
+        AsyncMock(side_effect=AuthError("no")),
+    )
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+
+
+async def test_options_flow_second_step_only_with_locations(hass: HomeAssistant) -> None:
+    entry = make_entry()
+    await setup_entry(hass, entry, [])
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {CONF_SCAN_INTERVAL: 30, CONF_STORE_LOCATIONS: True, "show_panel": True},
+    )
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "location"
+    assert set(result["data_schema"].schema) == {"show_map", "live_position"}
+    with patch(f"{CLIENT}.async_get_trips", new=AsyncMock(return_value=[])):
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"show_map": True, "live_position": True}
+        )
+        await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["show_map"] is True and entry.options["live_position"] is True
+
+
+async def test_turning_locations_off_switches_map_and_live_position_off(
+    hass: HomeAssistant,
+) -> None:
+    entry = make_entry(**{CONF_STORE_LOCATIONS: True, "show_map": True, "live_position": True})
+    await setup_entry(hass, entry, [])
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    with patch(f"{CLIENT}.async_get_trips", new=AsyncMock(return_value=[])):
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            {CONF_SCAN_INTERVAL: 30, CONF_STORE_LOCATIONS: False, "show_panel": True},
+        )
+        await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY  # no second screen
+    assert entry.options["show_map"] is False and entry.options["live_position"] is False

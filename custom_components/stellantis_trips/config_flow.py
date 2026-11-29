@@ -42,12 +42,14 @@ from .brands import brand_label, load_brands
 from .const import (
     CONF_BRAND,
     CONF_COUNTRY,
+    CONF_LIVE_POSITION,
     CONF_SCAN_INTERVAL,
     CONF_SHOW_MAP,
     CONF_SHOW_PANEL,
     CONF_STORE_LOCATIONS,
     CONF_TOKENS,
     CONF_VEHICLES,
+    DEFAULT_LIVE_POSITION,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_SHOW_MAP,
     DEFAULT_SHOW_PANEL,
@@ -269,12 +271,21 @@ class StellantisTripsConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class OptionsFlowHandler(OptionsFlowWithReload):
-    """Polling interval and whether to keep start/stop coordinates."""
+    """Step 1: interval, coordinates, panel. Step 2 (only with coordinates): map and position."""
+
+    def __init__(self) -> None:
+        self._first: dict[str, Any] = {}
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             user_input[CONF_SCAN_INTERVAL] = int(user_input[CONF_SCAN_INTERVAL])
-            return self.async_create_entry(data=user_input)
+            self._first = user_input
+            if user_input[CONF_STORE_LOCATIONS]:
+                return await self.async_step_location()
+            # Without coordinates the map and the live position have nothing to work with.
+            return self.async_create_entry(
+                data={**user_input, CONF_SHOW_MAP: False, CONF_LIVE_POSITION: False}
+            )
         options = self.config_entry.options
         return self.async_show_form(
             step_id="init",
@@ -300,9 +311,28 @@ class OptionsFlowHandler(OptionsFlowWithReload):
                         CONF_SHOW_PANEL,
                         default=options.get(CONF_SHOW_PANEL, DEFAULT_SHOW_PANEL),
                     ): BooleanSelector(),
+                }
+            ),
+        )
+
+    async def async_step_location(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Only reached when coordinates are stored."""
+        if user_input is not None:
+            return self.async_create_entry(data={**self._first, **user_input})
+        options = self.config_entry.options
+        return self.async_show_form(
+            step_id="location",
+            data_schema=vol.Schema(
+                {
                     vol.Required(
                         CONF_SHOW_MAP,
                         default=options.get(CONF_SHOW_MAP, DEFAULT_SHOW_MAP),
+                    ): BooleanSelector(),
+                    vol.Required(
+                        CONF_LIVE_POSITION,
+                        default=options.get(CONF_LIVE_POSITION, DEFAULT_LIVE_POSITION),
                     ): BooleanSelector(),
                 }
             ),

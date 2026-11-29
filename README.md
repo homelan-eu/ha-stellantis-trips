@@ -25,9 +25,12 @@ the same API but are untested: reports are welcome.
 - **Trips panel**: a "Trips" entry in the sidebar with a table of **all** trips:
   sort on any column, filter by vehicle, date range, minimum distance, energy and
   text, see the totals of exactly the trips you selected, and export them as CSV.
-- **Last known position**: a `device_tracker` per vehicle at the end point of the
-  newest trip that has a location. It is *not* live: it only moves when a trip has
-  been completed. Needs the coordinates option.
+- **Last known position**: a `device_tracker` per vehicle. By default it sits at the
+  end point of the newest trip that has a location, so it only moves when a trip
+  has been completed. Optionally it uses the car's **current position** from the
+  Stellantis API, at the cost of one extra API call per vehicle on every update
+  (falls back to the end of the newest trip if that call fails). Needs the
+  coordinates option; the `position_source` attribute says which one you see.
 - **Map in the panel** (off by default): click a trip to see start and end on a
   map, or see all trips of your current filter at once. Leaflet is bundled; the map
   tiles come from OpenStreetMap, so your browser contacts that server when the map
@@ -123,7 +126,10 @@ Example: distance driven yesterday, in a script.
 - **Store start and stop coordinates** (default off). Only applies to trips fetched
   afterwards; run `stellantis_trips.refresh` with `full: true` to re-read older trips.
 - **Show the Trips panel in the sidebar** (default on).
-- **Show a map in the Trips panel** (default off, needs the coordinates option).
+- Only when coordinates are stored, a second screen appears with:
+  - **Show a map in the Trips panel** (default off).
+  - **Use the car's current position** (default off): one extra API call per vehicle
+    on every update.
 
 ## Good to know
 
