@@ -1,11 +1,29 @@
-import { applyFilters, sortRows, totals, flatten, fmtDuration, localDay, csv } from "./trips-logic.js";
+import { applyFilters, sortRows, totals, flatten, fmtDuration, localDay, csv, mapTrips, boundsOf } from "./trips-logic.js";
+
+const BASE = new URL(".", import.meta.url).href;
+
+// Leaflet is bundled with the integration (no CDN); loaded only when the map is switched on.
+let leafletPromise = null;
+function loadLeaflet() {
+  if (!leafletPromise) {
+    leafletPromise = new Promise((resolve, reject) => {
+      if (window.L) { resolve(window.L); return; }
+      const script = document.createElement("script");
+      script.src = `${BASE}vendor/leaflet.js`;
+      script.onload = () => resolve(window.L);
+      script.onerror = () => { leafletPromise = null; reject(new Error("leaflet")); };
+      document.head.appendChild(script);
+    });
+  }
+  return leafletPromise;
+}
 
 const TEXT = {
   en: {
     title: "Trips", vehicle: "Vehicle", all: "All", from: "From", to: "To", minKm: "Min. km",
     energy: "Energy", any: "Any", withE: "With energy", withoutE: "Without energy",
     search: "Search", reset: "Reset", export: "Export CSV", loading: "Loading…",
-    none: "No trips match these filters.", error: "Could not load trips.",
+    none: "No trips match these filters.", noMap: "No location stored for these trips.", mapHint: "Click a trip to show it on the map; click again for the whole selection.", start: "Start", stop: "End", error: "Could not load trips.",
     date: "Date", time: "Time", distance: "Distance", energyCol: "Energy",
     consumption: "Consumption", speed: "Speed", duration: "Duration", odometer: "Odometer",
     total: "Selection", trips: "trips", of: "of",
@@ -14,7 +32,7 @@ const TEXT = {
     title: "Ritten", vehicle: "Voertuig", all: "Alle", from: "Van", to: "Tot", minKm: "Min. km",
     energy: "Energie", any: "Alles", withE: "Met energie", withoutE: "Zonder energie",
     search: "Zoeken", reset: "Wissen", export: "Exporteer CSV", loading: "Laden…",
-    none: "Geen ritten voldoen aan deze filters.", error: "Ritten laden mislukt.",
+    none: "Geen ritten voldoen aan deze filters.", noMap: "Geen locatie bewaard voor deze ritten.", mapHint: "Klik op een rit om hem op de kaart te zien; klik nogmaals voor de hele selectie.", start: "Start", stop: "Einde", error: "Ritten laden mislukt.",
     date: "Datum", time: "Tijd", distance: "Afstand", energyCol: "Energie",
     consumption: "Verbruik", speed: "Snelheid", duration: "Duur", odometer: "Tellerstand",
     total: "Selectie", trips: "ritten", of: "van",
@@ -55,6 +73,13 @@ const STYLE = `
   tfoot td { font-weight: 600; border-top: 2px solid var(--divider-color); background: var(--secondary-background-color); }
   .muted { color: var(--secondary-text-color); }
   .empty, .state { padding: 24px; text-align: center; color: var(--secondary-text-color); }
+  .mapbox { margin-bottom: 16px; }
+  #map { height: 340px; border-radius: 12px; border: 1px solid var(--divider-color); z-index: 0; }
+  .maphint { font-size: 12px; color: var(--secondary-text-color); margin: 4px 2px 0; }
+  /* host class set from hass.themes.darkMode */
+  :host(.dark) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
+  tbody tr.selected { background: var(--secondary-background-color); outline: 2px solid var(--primary-color); outline-offset: -2px; }
+  tbody tr.clickable { cursor: pointer; }
   .summary { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
   .tile { background: var(--card-background-color); border: 1px solid var(--divider-color);
     border-radius: 12px; padding: 10px 16px; min-width: 110px; }
@@ -73,6 +98,9 @@ class StellantisTripsPanel extends HTMLElement {
     this._filters = { vehicle: "all", from: "", to: "", minKm: "", energy: "all", text: "" };
     this._vehicles = [];
     this._requested = false;
+    this._showMap = false;
+    this._selected = null;
+    this._map = null;
   }
 
   set hass(hass) {
@@ -99,6 +127,7 @@ class StellantisTripsPanel extends HTMLElement {
       this._vehicles = res.vehicles;
       this._rows = flatten(res.vehicles);
       this._state = "ready";
+      this._showMap = !!res.show_map;
     } catch (e) {
       this._state = "error";
     }
@@ -126,10 +155,10 @@ class StellantisTripsPanel extends HTMLElement {
     const root = this.shadowRoot;
     // Keep focus/typing in inputs: only rebuild the results, not the filter bar, when it exists.
     if (!root.querySelector("main")) {
-      root.innerHTML = `<style>${STYLE}</style>
+      root.innerHTML = `<link rel="stylesheet" href="${BASE}vendor/leaflet.css"><style>${STYLE}</style>
         <header><button class="menu" id="menu" aria-label="menu">☰</button><h1 id="title"></h1>
           <button class="btn" id="export"></button></header>
-        <main><div class="filters" id="filters"></div><div id="results"></div></main>`;
+        <main><div class="filters" id="filters"></div><div class="mapbox" id="mapbox" hidden><div id="map"></div><div class="maphint" id="maphint"></div></div><div id="results"></div></main>`;
       root.getElementById("menu").addEventListener("click", () =>
         this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true })));
       root.getElementById("export").addEventListener("click", () => this._export());
@@ -204,12 +233,54 @@ class StellantisTripsPanel extends HTMLElement {
           <td class="hide-sm">${tot.avgSpeed === null ? "–" : this._num(tot.avgSpeed, 0) + " km/h"}</td>
           <td>${fmtDuration(tot.seconds)}</td><td class="hide-sm"></td></tr></tfoot></table>`
         : `<div class="empty">${t.none}</div>`}</div>`;
+    out.querySelectorAll("tbody tr").forEach((tr, i) => {
+      const row = rows[i];
+      if (this._showMap && mapTrips([row]).length) tr.classList.add("clickable");
+      if (row.id === this._selected) tr.classList.add("selected");
+      tr.addEventListener("click", () => {
+        if (!this._showMap) return;
+        this._selected = this._selected === row.id ? null : row.id;
+        this._renderResults();
+      });
+    });
+    this._renderMap(rows);
     out.querySelectorAll("thead th").forEach((th) =>
       th.addEventListener("click", () => {
         const key = th.dataset.key;
         this._sort = { key, dir: this._sort.key === key && this._sort.dir === "desc" ? "asc" : "desc" };
         this._renderResults();
       }));
+  }
+
+  async _renderMap(rows) {
+    const box = this.shadowRoot.getElementById("mapbox");
+    box.hidden = !this._showMap;
+    if (!this._showMap) return;
+    const t = this._t;
+    const chosen = this._selected ? rows.filter((r) => r.id === this._selected) : rows;
+    const trips = mapTrips(chosen);
+    this.shadowRoot.getElementById("maphint").textContent = trips.length ? t.mapHint : t.noMap;
+    let L;
+    try { L = await loadLeaflet(); } catch { return; }
+    const el = this.shadowRoot.getElementById("map");
+    if (!this._map) {
+      L.Icon.Default.prototype.options.imagePath = `${BASE}vendor/images/`;
+      this._map = L.map(el, { worldCopyJump: true }).setView([52.1, 5.3], 7);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19, attribution: "© OpenStreetMap contributors",
+      }).addTo(this._map);
+      this._layer = L.layerGroup().addTo(this._map);
+    }
+    this.shadowRoot.host.classList.toggle("dark", !!this._hass?.themes?.darkMode);
+    this._layer.clearLayers();
+    for (const trip of trips) {
+      if (trip.start && trip.stop) L.polyline([trip.start, trip.stop], { color: "#0097a7", weight: 3, opacity: 0.7, dashArray: "6 6" }).addTo(this._layer);
+      if (trip.start) L.circleMarker(trip.start, { radius: 6, color: "#2e7d32", fillColor: "#43a047", fillOpacity: 1 }).bindTooltip(t.start).addTo(this._layer);
+      if (trip.stop) L.marker(trip.stop).bindTooltip(t.stop).addTo(this._layer);
+    }
+    const bounds = boundsOf(trips);
+    this._map.invalidateSize();
+    if (bounds) this._map.fitBounds(bounds, { padding: [30, 30], maxZoom: 16 });
   }
 
   _export() {

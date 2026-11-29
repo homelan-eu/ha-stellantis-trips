@@ -11,7 +11,14 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant, callback
 
 from .brands import brand_label
-from .const import CONF_BRAND, DOMAIN
+from .const import (
+    CONF_BRAND,
+    CONF_SHOW_MAP,
+    CONF_STORE_LOCATIONS,
+    DEFAULT_SHOW_MAP,
+    DEFAULT_STORE_LOCATIONS,
+    DOMAIN,
+)
 from .trips import sorted_trips
 
 PANEL_URL_PATH = "stellantis-trips"
@@ -40,13 +47,24 @@ def _vehicle_rows(hass: HomeAssistant) -> list[dict[str, Any]]:
     return rows
 
 
+def _map_enabled(hass: HomeAssistant) -> bool:
+    """The map needs the map option and stored coordinates, on at least one account."""
+    return any(
+        e.options.get(CONF_SHOW_MAP, DEFAULT_SHOW_MAP)
+        and e.options.get(CONF_STORE_LOCATIONS, DEFAULT_STORE_LOCATIONS)
+        for e in hass.config_entries.async_loaded_entries(DOMAIN)
+    )
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/get_trips"})
 @callback
 def ws_get_trips(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     """Return all stored trips (never VINs or tokens)."""
-    connection.send_result(msg["id"], {"vehicles": _vehicle_rows(hass)})
+    connection.send_result(
+        msg["id"], {"vehicles": _vehicle_rows(hass), "show_map": _map_enabled(hass)}
+    )
 
 
 async def async_register_panel(hass: HomeAssistant, title: str) -> None:

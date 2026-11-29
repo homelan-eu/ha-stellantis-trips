@@ -97,3 +97,32 @@ export function csv(rows) {
   const cell = (v) => (has(v) ? `"${String(v).replace(/"/g, '""')}"` : "");
   return [head.join(","), ...rows.map((r) => head.map((k) => cell(r[k])).join(","))].join("\n");
 }
+
+// --- map support -----------------------------------------------------------------
+
+export const hasPoint = (lat, lon) =>
+  typeof lat === "number" && typeof lon === "number" && Number.isFinite(lat) && Number.isFinite(lon);
+
+// Trips that can be drawn: at least a start or a stop point.
+export function mapTrips(rows) {
+  const out = [];
+  for (const r of rows) {
+    const start = hasPoint(r.start_lat, r.start_lon) ? [r.start_lat, r.start_lon] : null;
+    const stop = hasPoint(r.stop_lat, r.stop_lon) ? [r.stop_lat, r.stop_lon] : null;
+    if (start || stop) out.push({ id: r.id, start, stop });
+  }
+  return out;
+}
+
+// [[south, west], [north, east]] around every point, or null when there are none.
+export function boundsOf(trips) {
+  let s = Infinity, w = Infinity, n = -Infinity, e = -Infinity;
+  for (const t of trips) {
+    for (const p of [t.start, t.stop]) {
+      if (!p) continue;
+      s = Math.min(s, p[0]); n = Math.max(n, p[0]);
+      w = Math.min(w, p[1]); e = Math.max(e, p[1]);
+    }
+  }
+  return s === Infinity ? null : [[s, w], [n, e]];
+}

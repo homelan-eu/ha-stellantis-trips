@@ -53,12 +53,14 @@
         "data": {
           "scan_interval": "Update interval (minutes)",
           "store_locations": "Store start and stop coordinates of trips",
-          "show_panel": "Show the Trips panel in the sidebar"
+          "show_panel": "Show the Trips panel in the sidebar",
+          "show_map": "Show a map in the Trips panel (loads map tiles from OpenStreetMap)"
         },
         "data_description": {
           "scan_interval": "How often to check for new trips.",
           "store_locations": "Off by default. Coordinates are stored in Home Assistant's storage only.",
-          "show_panel": "On by default. Turn off if you only want the sensors and calendar."
+          "show_panel": "On by default. Turn off if you only want the sensors and calendar.",
+          "show_map": "Off by default. Needs the coordinates option. The map loads tiles from OpenStreetMap, so your browser contacts that server."
         }
       }
     }
@@ -99,6 +101,11 @@
       },
       "last_update": {
         "name": "Last successful update"
+      }
+    },
+    "device_tracker": {
+      "position": {
+        "name": "Last known position"
       }
     }
   },

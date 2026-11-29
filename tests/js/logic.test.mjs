@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyFilters, sortRows, totals, flatten, fmtDuration, csv, localDay } from "../../custom_components/stellantis_trips/frontend/trips-logic.js";
+import { applyFilters, sortRows, totals, flatten, fmtDuration, csv, localDay, mapTrips, boundsOf, hasPoint } from "../../custom_components/stellantis_trips/frontend/trips-logic.js";
 
 const TZ = "Europe/Amsterdam";
 const veh = [
@@ -71,4 +71,27 @@ test("csv escapes quotes and blanks", () => {
   assert.equal(out.length, 2);
   assert.ok(out[1].includes('"x""y"'));
   assert.ok(out[1].includes('"s",,"1"'));
+});
+
+test("mapTrips keeps trips with at least one point and drops bad values", () => {
+  const out = mapTrips([
+    { id: "a", start_lat: 52.3731, start_lon: 4.8926, stop_lat: 52.3791, stop_lon: 4.9003 },
+    { id: "b", stop_lat: 52, stop_lon: 5 },
+    { id: "c" },
+    { id: "d", start_lat: "x", start_lon: 5 },
+    { id: "e", start_lat: 0, start_lon: 0 },
+  ]);
+  assert.deepEqual(out.map((t) => t.id), ["a", "b", "e"]);
+  assert.equal(out[1].start, null);
+  assert.deepEqual(out[2].start, [0, 0]); // 0,0 is a number, not "missing"
+});
+test("hasPoint rejects NaN and null", () => {
+  assert.equal(hasPoint(NaN, 1), false);
+  assert.equal(hasPoint(null, 1), false);
+  assert.equal(hasPoint(1.5, 2.5), true);
+});
+test("boundsOf covers all points, null when empty", () => {
+  assert.equal(boundsOf([]), null);
+  assert.equal(boundsOf([{ start: null, stop: null }]), null);
+  assert.deepEqual(boundsOf([{ start: [51, 5], stop: [52, 6] }, { start: null, stop: [50, 7] }]), [[50, 5], [52, 7]]);
 });

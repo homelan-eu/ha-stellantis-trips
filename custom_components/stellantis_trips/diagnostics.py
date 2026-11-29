@@ -19,6 +19,7 @@ TO_REDACT = {
     "start_lon",
     "stop_lat",
     "stop_lon",
+    "position",
 }
 
 

@@ -28,7 +28,7 @@ from .panel import async_register_panel, async_remove_panel
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = [Platform.SENSOR, Platform.CALENDAR]
+PLATFORMS = [Platform.SENSOR, Platform.CALENDAR, Platform.DEVICE_TRACKER]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 type StellantisTripsConfigEntry = ConfigEntry[TripsCoordinator]

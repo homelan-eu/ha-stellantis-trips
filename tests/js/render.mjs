@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join, extname } from "node:path";
 
 const root = "/work/custom_components/stellantis_trips/frontend";
-const mime = { ".js": "text/javascript", ".html": "text/html" };
+const mime = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".png": "image/png" };
 const server = http.createServer((req, res) => {
   const path = req.url === "/" ? "/index.html" : req.url;
   try {
@@ -24,10 +24,12 @@ for (let i = 0; i < 40; i++) {
   odo += km;
   trips.push({ id: `t${i}`, started_at: `2026-11-${String(day).padStart(2, "0")}T${String(7 + (i % 11)).padStart(2, "0")}:15:00+00:00`,
     stopped_at: `2026-11-${String(day).padStart(2, "0")}T${String(7 + (i % 11)).padStart(2, "0")}:45:00+00:00`,
-    distance_km: km, energy_wh: i % 9 === 0 ? null : km * (150 + (i % 5) * 12), duration_s: 1800,
+    start_lat: 52.30 + (i % 7) * 0.01, start_lon: 4.85 + (i % 5) * 0.01, ...(i % 4 === 0 ? {} : { stop_lat: 52.32 + (i % 6) * 0.01, stop_lon: 4.88 + (i % 3) * 0.01 }), distance_km: km, energy_wh: i % 9 === 0 ? null : km * (150 + (i % 5) * 12), duration_s: 1800,
     consumption_kwh_100km: i % 9 === 0 ? null : 15 + (i % 5) * 1.2, avg_speed_kmh: 20 + (i % 6) * 8, start_odometer_km: odo });
 }
-const answer = { vehicles: [{ id: "v1", name: "Opel 012345", trips }] };
+const answer = { vehicles: [{ id: "v1", name: "Opel 012345", trips }], show_map: true };
+const noMapAnswer = { ...answer, show_map: false };
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 
 const browser = await chromium.launch();
 const fails = [];
@@ -35,6 +37,7 @@ const check = (c, m) => { if (!c) { fails.push(m); console.log("FAIL", m); } els
 for (const [lang, scheme] of [["nl", "light"], ["en", "dark"]]) {
   const page = await browser.newPage({ viewport: { width: 1100, height: 800 }, colorScheme: scheme });
   const errors = [];
+  await page.route("**/tile.openstreetmap.org/**", (route) => route.fulfill({ contentType: "image/png", body: PNG }));
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto("http://localhost:8765/");
@@ -53,6 +56,19 @@ for (const [lang, scheme] of [["nl", "light"], ["en", "dark"]]) {
   check((await rowCount()) === 40, `${lang}: 40 rows`);
   check((await q("h1"))[0] === (lang === "nl" ? "Ritten" : "Trips"), `${lang}: title`);
   await page.screenshot({ path: `/out/panel-${lang}-${scheme}.png` });
+  // map: markers appear, selecting a trip narrows it, clicking again restores
+  await page.waitForFunction(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll(".leaflet-marker-icon, .leaflet-interactive").length > 0);
+  const marks = () => page.evaluate(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll(".leaflet-marker-icon, path.leaflet-interactive").length);
+  const all = await marks();
+  check(all > 10, `${lang}: map shows the selection (${all} shapes)`);
+  await page.evaluate(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll("tbody tr")[1].click());
+  await page.waitForTimeout(300);
+  const one = await marks();
+  check(one > 0 && one <= 3, `${lang}: selected trip alone on map (${one} shapes)`);
+  await page.screenshot({ path: `/out/panel-map-${lang}-${scheme}.png` });
+  await page.evaluate(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll("tbody tr")[1].click());
+  await page.waitForTimeout(300);
+  check((await marks()) === all, `${lang}: clicking again restores the whole selection`);
   // sort by distance twice
   await page.evaluate(() => [...document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll("thead th")][1].click());
   let firsts = (await q("tbody tr td:nth-child(2)")).map((s) => parseFloat(s.replace(",", ".")));
@@ -77,6 +93,18 @@ for (const [lang, scheme] of [["nl", "light"], ["en", "dark"]]) {
   check(errors.length === 0, `${lang}: no console errors ${errors.join("|")}`);
   await page.close();
 }
+// map switched off: no map box, no leaflet request
+const off = await browser.newPage({ viewport: { width: 1100, height: 700 } });
+const leafletRequests = [];
+off.on("request", (rq) => rq.url().includes("leaflet.js") && leafletRequests.push(rq.url()));
+await off.goto("http://localhost:8765/");
+await off.evaluate(async (answer) => {
+  const el = document.createElement("stellantis-trips-panel"); document.body.appendChild(el);
+  el.hass = { language: "en", locale: { language: "en" }, config: { time_zone: "Europe/Amsterdam" }, callWS: async () => answer };
+}, noMapAnswer);
+await off.waitForFunction(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll("tbody tr").length > 0);
+check(await off.evaluate(() => document.querySelector("stellantis-trips-panel").shadowRoot.getElementById("mapbox").hidden), "map hidden when option is off");
+check(leafletRequests.length === 0, "leaflet not even loaded when map is off");
 // mobile + error state
 const m = await browser.newPage({ viewport: { width: 390, height: 800 } });
 await m.goto("http://localhost:8765/");

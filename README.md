@@ -25,6 +25,13 @@ the same API but are untested: reports are welcome.
 - **Trips panel**: a "Trips" entry in the sidebar with a table of **all** trips:
   sort on any column, filter by vehicle, date range, minimum distance, energy and
   text, see the totals of exactly the trips you selected, and export them as CSV.
+- **Last known position**: a `device_tracker` per vehicle at the end point of the
+  newest trip that has a location. It is *not* live: it only moves when a trip has
+  been completed. Needs the coordinates option.
+- **Map in the panel** (off by default): click a trip to see start and end on a
+  map, or see all trips of your current filter at once. Leaflet is bundled; the map
+  tiles come from OpenStreetMap, so your browser contacts that server when the map
+  is on. The API only gives start and end points, not the route.
 - **Sensors**: last trip distance, consumption and end time; distance, energy,
   consumption and number of trips over the last 30 days; totals; and a
   diagnostic "last successful update".
@@ -34,7 +41,7 @@ the same API but are untested: reports are welcome.
   disappear; entities keep their data and the diagnostic sensor shows how fresh
   it is.
 - **Privacy first**: coordinates are **not** stored unless you enable it in the
-  options. Diagnostics redact tokens, VINs and coordinates.
+  options (the map and tracker are off too). Diagnostics redact tokens, VINs and coordinates.
 
 ## Installation
 
@@ -77,6 +84,7 @@ the normal *re-authentication* flow and you repeat the steps above.
 | Entity | Description |
 |---|---|
 | `calendar.<vehicle>_trips` | All trips as calendar events |
+| `device_tracker.<vehicle>_last_known_position` | End of the newest trip with a location (needs the coordinates option) |
 | `sensor.<vehicle>_last_trip_distance` | km, with the trip's details as attributes |
 | `sensor.<vehicle>_last_trip_consumption` | kWh/100 km |
 | `sensor.<vehicle>_last_trip_ended` | timestamp |
@@ -115,6 +123,7 @@ Example: distance driven yesterday, in a script.
 - **Store start and stop coordinates** (default off). Only applies to trips fetched
   afterwards; run `stellantis_trips.refresh` with `full: true` to re-read older trips.
 - **Show the Trips panel in the sidebar** (default on).
+- **Show a map in the Trips panel** (default off, needs the coordinates option).
 
 ## Good to know
 
@@ -150,7 +159,8 @@ totalen van de selectie, CSV-export), in een kalender (elke
 rit is een afspraak), in sensoren (laatste rit, laatste 30 dagen, totalen) en als
 gegevens via `stellantis_trips.get_trips`. Je wachtwoord komt nooit in Home
 Assistant: je logt in op de officiële pagina in je eigen browser en plakt één
-kortdurende code (zie "Logging in"). Locaties worden standaard niet bewaard.
+kortdurende code (zie "Logging in"). Locaties worden standaard niet bewaard; met de opties kun je ze bewaren, een
+"laatst bekende positie" krijgen en een kaart in het paneel tonen (standaard uit).
 Gebaseerd op een onofficiële API; getest met een Opel Mokka Electric.
 
 ## Development

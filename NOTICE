@@ -13,3 +13,8 @@ unofficial API endpoints also comes from those projects. Thank you.
 
 This project is not affiliated with, endorsed by or sponsored by Stellantis,
 Peugeot, Citroën, DS Automobiles, Opel or Vauxhall.
+
+The sidebar panel bundles Leaflet 1.9.4 (BSD 2-Clause, licence in
+licenses/leaflet-LICENSE.txt) in custom_components/stellantis_trips/frontend/vendor/.
+Map tiles, when the map option is on, are loaded from OpenStreetMap
+(© OpenStreetMap contributors, ODbL).

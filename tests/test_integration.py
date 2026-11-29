@@ -434,3 +434,33 @@ async def test_enabling_locations_backfills_old_trips_with_full_refresh(
         await hass.services.async_call(DOMAIN, "refresh", {"full": True}, blocking=True)
         await hass.async_block_till_done()
         assert trips_of_entry()["trip-001"]["start_lat"] == 52.3731
+
+
+async def test_position_tracker_follows_newest_trip_with_a_stop_point(hass: HomeAssistant) -> None:
+    older = recent_trip(1, 30)
+    newer = recent_trip(2, 5)
+    newer["stopPosition"] = {"geometry": {"type": "Point", "coordinates": [4.3113, 52.0799]}}
+    no_position = recent_trip(3, 1)
+    del no_position[
+        "stopPosition"
+    ]  # newest trip without a stop point must not hide the last known one
+    await setup_entry(hass, make_entry(**{CONF_STORE_LOCATIONS: True}), [older, newer, no_position])
+    state = hass.states.get(entity_id(hass, "device_tracker", "position"))
+    assert state.attributes["latitude"] == 52.0799
+    assert state.attributes["longitude"] == 4.3113
+    assert state.attributes["source_type"] == "gps"
+    assert "position_from_end_of_trip_at" in state.attributes
+
+
+async def test_position_tracker_has_no_position_when_locations_are_off(hass: HomeAssistant) -> None:
+    await setup_entry(hass, make_entry(), [recent_trip(1, 5)])
+    state = hass.states.get(entity_id(hass, "device_tracker", "position"))
+    assert state.state == "unknown"
+    assert "latitude" not in state.attributes
+
+
+async def test_diagnostics_hide_position(hass: HomeAssistant) -> None:
+    entry = make_entry(**{CONF_STORE_LOCATIONS: True})
+    await setup_entry(hass, entry, [recent_trip(1, 5)])
+    text = str(await async_get_config_entry_diagnostics(hass, entry))
+    assert "52.3791" not in text and "4.9003" not in text

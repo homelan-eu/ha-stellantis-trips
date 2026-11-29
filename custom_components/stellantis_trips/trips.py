@@ -159,6 +159,19 @@ def event_fields(trip: Trip) -> tuple[str, str]:
     return summary, "\n".join(lines)
 
 
+def last_position(store: TripStore) -> dict[str, Any] | None:
+    """Where the car was last seen: the stop point of the newest trip that has one."""
+    for trip in reversed(sorted_trips(store)):
+        if trip.get("stop_lat") is not None and trip.get("stop_lon") is not None:
+            return {
+                "latitude": trip["stop_lat"],
+                "longitude": trip["stop_lon"],
+                "at": trip.get("stopped_at") or trip["started_at"],
+                "trip_id": trip["id"],
+            }
+    return None
+
+
 def _sum(trips: list[Trip], key: str) -> float:
     return sum(t[key] for t in trips if t.get(key) is not None)
 
@@ -174,6 +187,7 @@ def summarize(store: TripStore, now: datetime | None = None) -> dict[str, Any]:
     dist_measured = _sum(measured, "distance_km")
     return {
         "last": ordered[-1] if ordered else None,
+        "position": last_position(store),
         "trips_total": len(ordered),
         "distance_total_km": round(_sum(ordered, "distance_km"), 1),
         "trips_30d": len(window),

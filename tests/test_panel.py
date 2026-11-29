@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from test_integration import VIN, make_entry, recent_trip, setup_entry
 
+from custom_components.stellantis_trips import const
 from custom_components.stellantis_trips.const import DOMAIN
 from custom_components.stellantis_trips.panel import (
     FRONTEND_DIR,
@@ -84,7 +85,7 @@ async def test_websocket_without_entries_returns_empty(hass: HomeAssistant, hass
     client = await hass_ws_client(hass)
     await client.send_json({"id": 1, "type": f"{DOMAIN}/get_trips"})
     msg = await client.receive_json()
-    assert msg["success"] and msg["result"] == {"vehicles": []}
+    assert msg["success"] and msg["result"] == {"vehicles": [], "show_map": False}
 
 
 def test_frontend_files_and_icons_exist() -> None:
@@ -125,3 +126,36 @@ async def test_panel_can_be_switched_off_and_on(hass: HomeAssistant) -> None:
     assert PANEL_URL_PATH in hass.data[frontend.DATA_PANELS]
     await set_option(False)
     assert PANEL_URL_PATH not in hass.data[frontend.DATA_PANELS]
+
+
+async def _ws_result(hass: HomeAssistant, hass_ws_client):
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": f"{DOMAIN}/get_trips"})
+    return (await client.receive_json())["result"]
+
+
+async def test_map_is_off_by_default_and_needs_locations(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    await setup_entry(hass, make_entry(), [recent_trip(1, 5)])
+    assert (await _ws_result(hass, hass_ws_client))["show_map"] is False
+
+
+async def test_map_on_without_locations_stays_off(hass: HomeAssistant, hass_ws_client) -> None:
+    await setup_entry(hass, make_entry(show_map=True), [recent_trip(1, 5)])
+    assert (await _ws_result(hass, hass_ws_client))["show_map"] is False
+
+
+async def test_map_on_with_locations_is_enabled_and_coordinates_are_sent(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    await setup_entry(hass, make_entry(show_map=True, store_locations=True), [recent_trip(1, 5)])
+    result = await _ws_result(hass, hass_ws_client)
+    assert result["show_map"] is True
+    trip = result["vehicles"][0]["trips"][0]
+    assert (trip["start_lat"], trip["stop_lon"]) == (52.3731, 4.9003)
+
+
+def test_defaults_are_private() -> None:
+    assert const.DEFAULT_SHOW_MAP is False
+    assert const.DEFAULT_STORE_LOCATIONS is False
