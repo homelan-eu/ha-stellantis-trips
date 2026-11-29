@@ -69,7 +69,7 @@
           "live_position": "Actuele positie van de auto gebruiken"
         },
         "data_description": {
-          "show_map": "Standaard uit. De kaart laadt tegels van OpenStreetMap, dus je browser maakt verbinding met die server.",
+          "show_map": "Standaard uit. De kaart laadt kaarttegels van CARTO (OpenStreetMap-data), dus je browser maakt verbinding met die server.",
           "live_position": "Standaard uit: de positie is dan waar de laatste rit eindigde. Staat dit aan, dan doet elke update één extra aanroep per voertuig naar de Stellantis-API om de actuele positie te lezen. Mislukt die aanroep, dan wordt het einde van de laatste rit gebruikt."
         }
       }

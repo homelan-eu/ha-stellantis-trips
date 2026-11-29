@@ -76,8 +76,6 @@ const STYLE = `
   .mapbox { margin-bottom: 16px; }
   #map { height: 340px; border-radius: 12px; border: 1px solid var(--divider-color); z-index: 0; }
   .maphint { font-size: 12px; color: var(--secondary-text-color); margin: 4px 2px 0; }
-  /* host class set from hass.themes.darkMode */
-  :host(.dark) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
   tbody tr.selected { background: var(--secondary-background-color); outline: 2px solid var(--primary-color); outline-offset: -2px; }
   tbody tr.clickable { cursor: pointer; }
   .summary { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
@@ -266,12 +264,19 @@ class StellantisTripsPanel extends HTMLElement {
     if (!this._map) {
       L.Icon.Default.prototype.options.imagePath = `${BASE}vendor/images/`;
       this._map = L.map(el, { worldCopyJump: true }).setView([52.1, 5.3], 7);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19, attribution: "© OpenStreetMap contributors",
-      }).addTo(this._map);
       this._layer = L.layerGroup().addTo(this._map);
     }
-    this.shadowRoot.host.classList.toggle("dark", !!this._hass?.themes?.darkMode);
+    // Same tile source and styles as Home Assistant's own map card (CARTO, OpenStreetMap data).
+    // openstreetmap.org itself answers 403 because HA sends no Referer header.
+    const dark = !!this._hass?.themes?.darkMode;
+    if (this._tilesDark !== dark) {
+      if (this._tiles) this._tiles.remove();
+      this._tiles = L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/${dark ? "dark_all" : "voyager"}/{z}/{x}/{y}{r}.png`, {
+        subdomains: "abcd", maxZoom: 20,
+        attribution: "© <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors © <a href='https://carto.com/attributions'>CARTO</a>",
+      }).addTo(this._map);
+      this._tilesDark = dark;
+    }
     this._layer.clearLayers();
     for (const trip of trips) {
       if (trip.start && trip.stop) L.polyline([trip.start, trip.stop], { color: "#0097a7", weight: 3, opacity: 0.7, dashArray: "6 6" }).addTo(this._layer);

@@ -33,7 +33,8 @@ the same API but are untested: reports are welcome.
   coordinates option; the `position_source` attribute says which one you see.
 - **Map in the panel** (off by default): click a trip to see start and end on a
   map, or see all trips of your current filter at once. Leaflet is bundled; the map
-  tiles come from OpenStreetMap, so your browser contacts that server when the map
+  tiles come from CARTO (OpenStreetMap data, the same source as Home Assistant's own
+  map card), so your browser contacts that server when the map
   is on. The API only gives start and end points, not the route.
 - **Sensors**: last trip distance, consumption and end time; distance, energy,
   consumption and number of trips over the last 30 days; totals; and a

@@ -37,25 +37,30 @@ const check = (c, m) => { if (!c) { fails.push(m); console.log("FAIL", m); } els
 for (const [lang, scheme] of [["nl", "light"], ["en", "dark"]]) {
   const page = await browser.newPage({ viewport: { width: 1100, height: 800 }, colorScheme: scheme });
   const errors = [];
-  await page.route("**/tile.openstreetmap.org/**", (route) => route.fulfill({ contentType: "image/png", body: PNG }));
+  const tileUrls = [];
+  page.on("request", (rq) => /tile|basemaps/.test(rq.url()) && tileUrls.push(rq.url()));
+  await page.route("**/*.basemaps.cartocdn.com/**", (route) => route.fulfill({ contentType: "image/png", body: PNG }));
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto("http://localhost:8765/");
-  await page.evaluate(async ({ answer, lang }) => {
+  await page.evaluate(async ({ answer, lang, scheme }) => {
     const el = document.createElement("stellantis-trips-panel");
     document.body.appendChild(el);
     window.__toggled = 0;
     el.addEventListener("hass-toggle-menu", () => window.__toggled++);
-    el.hass = { language: lang, locale: { language: lang }, config: { time_zone: "Europe/Amsterdam" },
+    el.hass = { language: lang, locale: { language: lang }, themes: { darkMode: scheme === "dark" }, config: { time_zone: "Europe/Amsterdam" },
       callWS: async (m) => { if (m.type !== "stellantis_trips/get_trips") throw new Error("bad"); return answer; } };
     el.narrow = false;
-  }, { answer, lang });
+  }, { answer, lang, scheme });
   await page.waitForFunction(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll("tbody tr").length > 0);
   const q = (sel) => page.evaluate((s) => [...document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll(s)].map((e) => e.textContent.trim()), sel);
   const rowCount = async () => (await q("tbody tr")).length;
   check((await rowCount()) === 40, `${lang}: 40 rows`);
   check((await q("h1"))[0] === (lang === "nl" ? "Ritten" : "Trips"), `${lang}: title`);
   await page.screenshot({ path: `/out/panel-${lang}-${scheme}.png` });
+  const tileHosts = new Set(tileUrls.map((u) => new URL(u).hostname.replace(/^[a-d]\./, "")));
+  check(tileUrls.length > 0 && [...tileHosts].every((h) => h === "basemaps.cartocdn.com"), `${lang}: tiles only from carto (${[...tileHosts]})`);
+  check(tileUrls.every((u) => u.includes(scheme === "dark" ? "/dark_all/" : "/voyager/")), `${lang}/${scheme}: tile style matches theme`);
   // map: markers appear, selecting a trip narrows it, clicking again restores
   await page.waitForFunction(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll(".leaflet-marker-icon, .leaflet-interactive").length > 0);
   const marks = () => page.evaluate(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll(".leaflet-marker-icon, path.leaflet-interactive").length);
