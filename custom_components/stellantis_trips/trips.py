@@ -200,11 +200,17 @@ def trip_end(ordered: list[Trip], index: int) -> tuple[float, float, str] | None
     return (*stop, "reported")
 
 
-def annotate_ends(trips: list[Trip]) -> list[Trip]:
-    """Copies of the (sorted) trips with ``end_lat``, ``end_lon`` and ``end_source``."""
+def annotate_ends(trips: list[Trip], live: dict[str, Any] | None = None) -> list[Trip]:
+    """Copies of the (sorted) trips with ``end_lat``, ``end_lon`` and ``end_source``.
+
+    ``live`` is the car's current position (optional). The newest trip has no next trip to take
+    its end from, so when it is finished the car's current position is its end point.
+    """
     result = []
     for index, trip in enumerate(trips):
         end = trip_end(trips, index)
+        if live and index == len(trips) - 1 and trip.get("done"):
+            end = (live["latitude"], live["longitude"], "live")
         result.append(
             {
                 **trip,

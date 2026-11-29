@@ -132,6 +132,8 @@ class TripsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
                 _LOGGER.debug("Could not read the current position: %s", err)
                 continue  # keep the previous live position, if any
             if position:
+                # the API does not always say when the position was reported: use "seen now"
+                position["at"] = position["at"] or datetime.now(UTC).isoformat()
                 self.live_positions[vehicle["id"]] = position
             else:
                 self.live_positions.pop(vehicle["id"], None)

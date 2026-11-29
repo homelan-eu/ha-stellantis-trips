@@ -43,7 +43,10 @@ def _vehicle_rows(hass: HomeAssistant) -> list[dict[str, Any]]:
                 {
                     "id": vehicle["id"],
                     "name": f"{label} {ident[-6:]}",
-                    "trips": annotate_ends(sorted_trips(coordinator.trips.get(vehicle["id"], {}))),
+                    "trips": annotate_ends(
+                        sorted_trips(coordinator.trips.get(vehicle["id"], {})),
+                        coordinator.live_positions.get(vehicle["id"]),
+                    ),
                 }
             )
     return rows

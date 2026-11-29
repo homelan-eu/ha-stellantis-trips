@@ -175,3 +175,20 @@ async def test_websocket_adds_derived_end_points(hass: HomeAssistant, hass_ws_cl
     assert (one["end_lat"], one["end_lon"], one["end_source"]) == (52.0907, 5.1214, "next_start")
     assert one["stop_lat"] == one["start_lat"]  # raw data is still there
     assert two["end_source"] == "reported"
+
+
+async def test_websocket_newest_trip_ends_at_live_position(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    live = {"latitude": 51.92, "longitude": 4.486, "at": None, "source": "live"}
+    entry = make_entry(store_locations=True, live_position=True)
+    entry.add_to_hass(hass)
+    client_path = "custom_components.stellantis_trips.api.StellantisClient"
+    with (
+        patch(f"{client_path}.async_get_trips", new=AsyncMock(return_value=[recent_trip(1, 5)])),
+        patch(f"{client_path}.async_get_position", new=AsyncMock(return_value=live)),
+    ):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    (trip,) = (await _ws_result(hass, hass_ws_client))["vehicles"][0]["trips"]
+    assert (trip["end_lat"], trip["end_lon"], trip["end_source"]) == (51.92, 4.486, "live")

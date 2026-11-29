@@ -264,3 +264,29 @@ class EndPointTests(unittest.TestCase):
     def test_distance_helper(self):
         self.assertAlmostEqual(trips.distance_m(*HOME, *HOME), 0, places=3)
         self.assertGreater(trips.distance_m(*HOME, *WORK), 20000)
+
+
+class LiveEndTests(unittest.TestCase):
+    LIVE: ClassVar[dict] = {"latitude": 52.0799, "longitude": 4.3113, "at": None, "source": "live"}
+
+    def test_newest_finished_trip_ends_at_the_current_position(self):
+        ordered = [_trip(1, HOME, HOME, 32.5), _trip(2, WORK, WORK, 32.2)]
+        out = trips.annotate_ends(ordered, self.LIVE)
+        self.assertEqual(
+            (out[1]["end_lat"], out[1]["end_lon"], out[1]["end_source"]), (52.0799, 4.3113, "live")
+        )
+        self.assertEqual(out[0]["end_source"], "next_start")  # older trips unchanged
+
+    def test_unfinished_trip_does_not_get_the_current_position(self):
+        last = _trip(2, WORK, WORK, 32.2)
+        last["done"] = False
+        out = trips.annotate_ends([_trip(1, HOME, HOME, 5), last], self.LIVE)
+        self.assertNotEqual(out[1]["end_source"], "live")
+
+    def test_without_live_position_nothing_changes(self):
+        ordered = [_trip(1, HOME, HOME, 32.5)]
+        self.assertIsNone(trips.annotate_ends(ordered)[0]["end_lat"])
+
+    def test_live_beats_a_reported_stop_that_may_be_a_halfway_snapshot(self):
+        out = trips.annotate_ends([_trip(1, HOME, MID, 32.5)], self.LIVE)
+        self.assertEqual(out[0]["end_source"], "live")
