@@ -1,0 +1,15 @@
+Stellantis Trips
+Copyright (c) 2026 homelan-eu, MIT licensed (see LICENSE).
+
+Third-party material
+--------------------
+custom_components/stellantis_trips/brands.json contains the per-brand and
+per-country application settings (OAuth endpoints, client identifiers) that the
+official Stellantis mobile apps use. They were taken from the MIT-licensed
+project https://github.com/andreadegiovine/homeassistant-stellantis-vehicles
+(its licence is in licenses/homeassistant-stellantis-vehicles.LICENSE), which in
+turn builds on https://github.com/flobz/psa_car_controller. Knowledge of the
+unofficial API endpoints also comes from those projects. Thank you.
+
+This project is not affiliated with, endorsed by or sponsored by Stellantis,
+Peugeot, Citroën, DS Automobiles, Opel or Vauxhall.

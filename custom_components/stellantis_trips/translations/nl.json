@@ -1,0 +1,133 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kies het merk",
+        "description": "Kies de app die je auto gebruikt (bijvoorbeeld MyOpel).",
+        "data": {
+          "brand": "Merk"
+        }
+      },
+      "country": {
+        "title": "Kies het land",
+        "description": "Het land van je account in de app.",
+        "data": {
+          "country": "Land"
+        }
+      },
+      "code": {
+        "title": "Inloggen bij {app}",
+        "description": "Home Assistant ziet nooit je wachtwoord. Doe dit in een **desktopbrowser**:\n\n1. Open [de inlogpagina van {app}]({link}) en druk op **F12** voor de ontwikkelaarstools. Open het tabblad **Network** en zet **Preserve log** aan.\n2. Log in en klik op de laatste bevestigingsknop. Er lijkt niets te gebeuren, dat klopt.\n3. Open het tabblad **Console**, klap de melding `Failed to launch '<URL>' because the scheme does not have a registered handler` open en kopieer de laatste regel die eruitziet als `…://oauth2redirect/…?code=…`.\n4. Plak die hele regel (of alleen de code) hieronder. De code is maar enkele minuten geldig en werkt één keer.",
+        "data": {
+          "code": "Doorverwijzing of code"
+        }
+      },
+      "vehicles": {
+        "title": "Kies voertuigen",
+        "description": "Welke voertuigen moeten worden bijgehouden?",
+        "data": {
+          "vehicles": "Voertuigen"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Opnieuw inloggen",
+        "description": "De login is verlopen. Open [de inlogpagina van {app}]({link}) en herhaal de stappen: kopieer de regel `…://oauth2redirect/…?code=…` uit de console van de browser en plak die hier.",
+        "data": {
+          "code": "Doorverwijzing of code"
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "Die code is niet geaccepteerd. Hij werkt maar één keer en enkele minuten: haal een nieuwe op.",
+      "cannot_connect": "De Stellantis-servers zijn niet bereikbaar. Probeer het opnieuw."
+    },
+    "abort": {
+      "already_configured": "Dit account is al ingesteld.",
+      "no_vehicles": "Geen voertuigen gevonden op dit account.",
+      "reauth_successful": "Opnieuw ingelogd."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Ververstijd (minuten)",
+          "store_locations": "Begin- en eindcoördinaten van ritten bewaren"
+        },
+        "data_description": {
+          "scan_interval": "Hoe vaak er op nieuwe ritten wordt gecontroleerd.",
+          "store_locations": "Standaard uit. Coördinaten staan alleen in de opslag van Home Assistant."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "trips": {
+        "name": "Ritten"
+      }
+    },
+    "sensor": {
+      "last_trip_distance": {
+        "name": "Afstand laatste rit"
+      },
+      "last_trip_consumption": {
+        "name": "Verbruik laatste rit"
+      },
+      "last_trip_end": {
+        "name": "Laatste rit afgelopen"
+      },
+      "distance_30d": {
+        "name": "Afstand (30 dagen)"
+      },
+      "energy_30d": {
+        "name": "Energie gebruikt (30 dagen)"
+      },
+      "consumption_30d": {
+        "name": "Verbruik (30 dagen)"
+      },
+      "trips_30d": {
+        "name": "Ritten (30 dagen)"
+      },
+      "trips_total": {
+        "name": "Ritten opgeslagen"
+      },
+      "distance_total": {
+        "name": "Afstand opgeslagen"
+      },
+      "last_update": {
+        "name": "Laatst succesvol bijgewerkt"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Ritten verversen",
+      "description": "Controleer nu op nieuwe ritten.",
+      "fields": {
+        "full": {
+          "name": "Volledige geschiedenis",
+          "description": "Lees de hele geschiedenis opnieuw in, niet alleen de recente ritten."
+        }
+      }
+    },
+    "get_trips": {
+      "name": "Ritten ophalen",
+      "description": "Geeft de opgeslagen ritten van een voertuig terug als gegevens, nieuwste laatst.",
+      "fields": {
+        "start_date_time": {
+          "name": "Start",
+          "description": "Alleen ritten vanaf dit moment. Standaard: alles."
+        },
+        "end_date_time": {
+          "name": "Einde",
+          "description": "Alleen ritten tot dit moment. Standaard: nu."
+        },
+        "limit": {
+          "name": "Maximum",
+          "description": "Maximaal aantal ritten (de nieuwste)."
+        }
+      }
+    }
+  }
+}

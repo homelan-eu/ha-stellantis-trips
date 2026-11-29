@@ -1,0 +1,185 @@
+"""Pure trip logic: normalising, merging and summarising. No Home Assistant imports."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+Trip = dict[str, Any]
+TripStore = dict[str, Trip]  # trip id -> trip
+
+
+def parse_dt(value: str | None) -> datetime | None:
+    """Parse an ISO timestamp (``Z`` or offset) into an aware UTC datetime."""
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
+
+
+def _coords(position: dict[str, Any] | None) -> tuple[float, float] | None:
+    try:
+        lon, lat = position["geometry"]["coordinates"][:2]  # type: ignore[index]
+        return float(lat), float(lon)
+    except (KeyError, TypeError, ValueError, IndexError):
+        return None
+
+
+def normalize_trip(raw: dict[str, Any], store_locations: bool = False) -> Trip | None:
+    """Reduce an API trip to the fields we keep. ``None`` if unusable."""
+    trip_id = raw.get("id")
+    started = parse_dt(raw.get("startedAt"))
+    if not trip_id or started is None:
+        return None
+
+    stopped = parse_dt(raw.get("stoppedAt"))
+    distance = raw.get("distance")
+    consumptions = [
+        {
+            "type": c.get("type"),
+            "consumption": c.get("consumption"),
+            "avg_consumption": c.get("avgConsumption"),
+        }
+        for c in raw.get("energyConsumptions") or []
+        if isinstance(c, dict)
+    ]
+    electric = next((c for c in consumptions if c["type"] == "Electric"), None)
+    energy_wh = electric["consumption"] if electric else None
+    try:
+        distance = float(distance) if distance is not None else None
+    except (TypeError, ValueError):
+        distance = None
+    try:
+        energy_wh = float(energy_wh) if energy_wh is not None else None
+    except (TypeError, ValueError):
+        energy_wh = None
+
+    per_100 = None
+    if energy_wh is not None and distance and distance > 0:
+        per_100 = round(energy_wh / distance / 10, 2)  # Wh / km * 100 / 1000
+
+    duration = raw.get("duration")
+    if duration is None and stopped is not None:
+        duration = int((stopped - started).total_seconds())
+
+    trip: Trip = {
+        "id": trip_id,
+        "started_at": started.isoformat(),
+        "stopped_at": stopped.isoformat() if stopped else None,
+        "duration_s": duration,
+        "distance_km": distance,
+        "energy_wh": energy_wh,
+        "consumption_kwh_100km": per_100,
+        "avg_speed_kmh": (raw.get("kinetic") or {}).get("avgSpeed"),
+        "start_odometer_km": raw.get("startMileage"),
+        "done": bool(raw.get("done", stopped is not None)),
+        "updated_at": raw.get("updatedAt") or raw.get("createdAt"),
+        "consumptions": consumptions,
+    }
+    if store_locations:
+        start = _coords(raw.get("startPosition"))
+        stop = _coords(raw.get("stopPosition"))
+        if start:
+            trip["start_lat"], trip["start_lon"] = start
+        if stop:
+            trip["stop_lat"], trip["stop_lon"] = stop
+    return trip
+
+
+def merge_trips(store: TripStore, incoming: list[Trip]) -> tuple[int, int]:
+    """Merge normalised trips into ``store`` in place -> (added, updated)."""
+    added = updated = 0
+    for trip in incoming:
+        existing = store.get(trip["id"])
+        if existing is None:
+            store[trip["id"]] = trip
+            added += 1
+        elif existing != trip and (
+            not existing.get("done")
+            or (trip.get("updated_at") or "") >= (existing.get("updated_at") or "")
+        ):
+            store[trip["id"]] = trip
+            updated += 1
+    return added, updated
+
+
+def latest_started(store: TripStore) -> datetime | None:
+    starts = [d for d in (parse_dt(t["started_at"]) for t in store.values()) if d is not None]
+    return max(starts) if starts else None
+
+
+def sorted_trips(store: TripStore) -> list[Trip]:
+    return sorted(store.values(), key=lambda t: t["started_at"])
+
+
+def trip_window(trip: Trip) -> tuple[datetime, datetime]:
+    """Start and end of a trip (end is estimated if the trip is unfinished)."""
+    start = parse_dt(trip["started_at"]) or datetime.now(UTC)
+    end = parse_dt(trip.get("stopped_at"))
+    if end is None:
+        seconds = trip.get("duration_s") or 60
+        end = start + timedelta(seconds=max(int(seconds), 60))
+    return start, end
+
+
+def trips_between(store: TripStore, start: datetime, end: datetime) -> list[Trip]:
+    """Trips overlapping [start, end)."""
+    result = []
+    for trip in sorted_trips(store):
+        t_start, t_end = trip_window(trip)
+        if t_end > start and t_start < end:
+            result.append(trip)
+    return result
+
+
+def event_fields(trip: Trip) -> tuple[str, str]:
+    """(summary, description) for a calendar entry."""
+    parts = []
+    if trip.get("distance_km") is not None:
+        parts.append(f"{trip['distance_km']:.1f} km")
+    if trip.get("energy_wh") is not None:
+        parts.append(f"{trip['energy_wh'] / 1000:.1f} kWh")
+    summary = " · ".join(parts) or "Trip"
+    lines = []
+    if trip.get("consumption_kwh_100km") is not None:
+        lines.append(f"Consumption: {trip['consumption_kwh_100km']:.1f} kWh/100 km")
+    if trip.get("avg_speed_kmh") is not None:
+        lines.append(f"Average speed: {trip['avg_speed_kmh']:.0f} km/h")
+    if trip.get("duration_s"):
+        lines.append(f"Duration: {round(trip['duration_s'] / 60)} min")
+    if trip.get("start_odometer_km") is not None:
+        lines.append(f"Odometer at start: {trip['start_odometer_km']:.1f} km")
+    if not trip.get("done"):
+        lines.append("Trip in progress or not yet complete")
+    return summary, "\n".join(lines)
+
+
+def _sum(trips: list[Trip], key: str) -> float:
+    return sum(t[key] for t in trips if t.get(key) is not None)
+
+
+def summarize(store: TripStore, now: datetime | None = None) -> dict[str, Any]:
+    """Aggregate numbers for the sensors."""
+    now = now or datetime.now(UTC)
+    ordered = sorted_trips(store)
+    window = [t for t in ordered if (parse_dt(t["started_at"]) or now) >= now - timedelta(days=30)]
+    # consumption needs both energy and distance from the *same* trips
+    measured = [t for t in window if t.get("energy_wh") is not None and t.get("distance_km")]
+    energy_30d = _sum(measured, "energy_wh") / 1000
+    dist_measured = _sum(measured, "distance_km")
+    return {
+        "last": ordered[-1] if ordered else None,
+        "trips_total": len(ordered),
+        "distance_total_km": round(_sum(ordered, "distance_km"), 1),
+        "trips_30d": len(window),
+        "distance_30d_km": round(_sum(window, "distance_km"), 1),
+        "energy_30d_kwh": round(_sum(window, "energy_wh") / 1000, 2),
+        "consumption_30d_kwh_100km": (
+            round(energy_30d / dist_measured * 100, 2) if dist_measured > 0 else None
+        ),
+    }

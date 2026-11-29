@@ -1,0 +1,159 @@
+"""Tests for the pure trip logic."""
+
+from __future__ import annotations
+
+import unittest
+from datetime import UTC, datetime
+
+from support import load, raw_trip
+
+trips = load("trips")
+
+
+class NormalizeTests(unittest.TestCase):
+    def test_basic_fields_and_consumption(self):
+        trip = trips.normalize_trip(raw_trip(29))
+        self.assertEqual(trip["distance_km"], 16.9)
+        self.assertEqual(trip["energy_wh"], 3280.0)
+        # 3280 Wh over 16.9 km = 19.4 kWh/100 km (matches the API's own avg)
+        self.assertEqual(trip["consumption_kwh_100km"], 19.41)
+        self.assertEqual(trip["started_at"], "2026-11-29T09:25:08+00:00")
+        self.assertTrue(trip["done"])
+
+    def test_no_locations_by_default(self):
+        trip = trips.normalize_trip(raw_trip(29))
+        self.assertNotIn("start_lat", trip)
+
+    def test_locations_when_enabled(self):
+        trip = trips.normalize_trip(raw_trip(29), store_locations=True)
+        self.assertEqual((trip["start_lat"], trip["start_lon"]), (52.3731, 4.8926))
+
+    def test_missing_consumption_is_none_not_zero(self):
+        raw = raw_trip(26)
+        raw["energyConsumptions"] = [{"type": "Electric", "avgConsumption": 0.0}]
+        trip = trips.normalize_trip(raw)
+        self.assertIsNone(trip["energy_wh"])
+        self.assertIsNone(trip["consumption_kwh_100km"])
+
+    def test_no_energy_list_at_all(self):
+        raw = raw_trip(26)
+        del raw["energyConsumptions"]
+        self.assertIsNone(trips.normalize_trip(raw)["energy_wh"])
+
+    def test_unusable_trips_are_dropped(self):
+        self.assertIsNone(trips.normalize_trip({"startedAt": "2026-11-01T00:00:00Z"}))
+        self.assertIsNone(trips.normalize_trip({"id": "x", "startedAt": "garbage"}))
+
+    def test_zero_distance_gives_no_division_error(self):
+        trip = trips.normalize_trip(raw_trip(5, distance=0.0))
+        self.assertIsNone(trip["consumption_kwh_100km"])
+
+    def test_unfinished_trip(self):
+        raw = raw_trip(5, stoppedAt=None, done=False)
+        trip = trips.normalize_trip(raw)
+        self.assertFalse(trip["done"])
+        start, end = trips.trip_window(trip)
+        self.assertGreater(end, start)
+
+
+class MergeTests(unittest.TestCase):
+    def test_add_then_dedupe(self):
+        store = {}
+        batch = [trips.normalize_trip(raw_trip(n)) for n in (1, 2, 3)]
+        self.assertEqual(trips.merge_trips(store, batch), (3, 0))
+        self.assertEqual(trips.merge_trips(store, batch), (0, 0))
+        self.assertEqual(len(store), 3)
+
+    def test_unfinished_trip_gets_completed_later(self):
+        store = {}
+        part = trips.normalize_trip(raw_trip(5, stoppedAt=None, done=False, distance=2.0))
+        trips.merge_trips(store, [part])
+        full = trips.normalize_trip(raw_trip(5))
+        self.assertEqual(trips.merge_trips(store, [full]), (0, 1))
+        self.assertTrue(store["trip-005"]["done"])
+        self.assertEqual(store["trip-005"]["distance_km"], 16.9)
+
+    def test_older_version_does_not_overwrite_newer(self):
+        store = {}
+        new = trips.normalize_trip(raw_trip(5, updatedAt="2026-11-05T12:00:00Z"))
+        old = trips.normalize_trip(raw_trip(5, updatedAt="2026-11-05T10:00:00Z", distance=9.9))
+        trips.merge_trips(store, [new])
+        self.assertEqual(trips.merge_trips(store, [old]), (0, 0))
+        self.assertEqual(store["trip-005"]["distance_km"], 16.9)
+
+    def test_latest_started(self):
+        store = {}
+        trips.merge_trips(store, [trips.normalize_trip(raw_trip(n)) for n in (3, 9, 4)])
+        self.assertEqual(trips.latest_started(store).day, 9)
+        self.assertIsNone(trips.latest_started({}))
+
+
+class WindowTests(unittest.TestCase):
+    def setUp(self):
+        self.store = {}
+        trips.merge_trips(self.store, [trips.normalize_trip(raw_trip(n)) for n in (10, 11, 12)])
+
+    def test_trips_between(self):
+        start = datetime(2026, 11, 11, tzinfo=UTC)
+        end = datetime(2026, 11, 12, tzinfo=UTC)
+        found = trips.trips_between(self.store, start, end)
+        self.assertEqual([t["id"] for t in found], ["trip-011"])
+
+    def test_overlapping_edge_trip_is_included(self):
+        # query window starts in the middle of the trip
+        start = datetime(2026, 11, 11, 9, 30, tzinfo=UTC)
+        end = datetime(2026, 11, 11, 10, 0, tzinfo=UTC)
+        self.assertEqual(len(trips.trips_between(self.store, start, end)), 1)
+
+    def test_event_fields(self):
+        summary, description = trips.event_fields(self.store["trip-010"])
+        self.assertEqual(summary, "16.9 km · 3.3 kWh")
+        self.assertIn("19.4 kWh/100 km", description)
+        self.assertIn("18 min", description)
+
+    def test_event_fields_without_energy(self):
+        raw = raw_trip(3)
+        raw["energyConsumptions"] = []
+        summary, _ = trips.event_fields(trips.normalize_trip(raw))
+        self.assertEqual(summary, "16.9 km")
+
+
+class SummaryTests(unittest.TestCase):
+    def test_empty(self):
+        summary = trips.summarize({})
+        self.assertIsNone(summary["last"])
+        self.assertEqual(summary["trips_total"], 0)
+        self.assertIsNone(summary["consumption_30d_kwh_100km"])
+
+    def test_thirty_day_window_and_consumption(self):
+        now = datetime(2026, 11, 30, 12, 0, tzinfo=UTC)
+        store = {}
+        old = raw_trip(1, startedAt="2026-09-01T08:00:00Z", stoppedAt="2026-09-01T08:30:00Z")
+        trips.merge_trips(
+            store,
+            [trips.normalize_trip(old)] + [trips.normalize_trip(raw_trip(n)) for n in (20, 21)],
+        )
+        summary = trips.summarize(store, now)
+        self.assertEqual(summary["trips_total"], 3)
+        self.assertEqual(summary["trips_30d"], 2)
+        self.assertEqual(summary["distance_30d_km"], 33.8)
+        self.assertEqual(summary["energy_30d_kwh"], 6.56)
+        self.assertEqual(summary["consumption_30d_kwh_100km"], 19.41)
+        self.assertEqual(summary["last"]["id"], "trip-021")
+
+    def test_trips_without_energy_do_not_skew_consumption(self):
+        now = datetime(2026, 11, 30, tzinfo=UTC)
+        no_energy = raw_trip(22)
+        no_energy["energyConsumptions"] = []
+        store = {}
+        trips.merge_trips(
+            store, [trips.normalize_trip(raw_trip(20)), trips.normalize_trip(no_energy)]
+        )
+        summary = trips.summarize(store, now)
+        # 33.8 km driven, but only the trip with energy counts for the average
+        self.assertEqual(summary["distance_30d_km"], 33.8)
+        self.assertEqual(summary["consumption_30d_kwh_100km"], 19.41)
+
+
+if __name__ == "__main__":
+    unittest.main()

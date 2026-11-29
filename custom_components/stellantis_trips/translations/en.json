@@ -1,0 +1,133 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Choose the brand",
+        "description": "Pick the app your car uses (for example MyOpel).",
+        "data": {
+          "brand": "Brand"
+        }
+      },
+      "country": {
+        "title": "Choose the country",
+        "description": "The country of your account in the app.",
+        "data": {
+          "country": "Country"
+        }
+      },
+      "code": {
+        "title": "Log in to {app}",
+        "description": "Home Assistant never sees your password. Do this on a **desktop browser**:\n\n1. Open [the {app} login page]({link}) and press **F12** to open the developer tools. Open the **Network** tab and enable **Preserve log**.\n2. Log in and click the last confirm button. Nothing visible happens, that is normal.\n3. Open the **Console** tab, expand the message `Failed to launch '<URL>' because the scheme does not have a registered handler` and copy the last line that looks like `…://oauth2redirect/…?code=…`.\n4. Paste that whole line (or only the code) below. The code is valid for only a few minutes and works once.",
+        "data": {
+          "code": "Redirect link or code"
+        }
+      },
+      "vehicles": {
+        "title": "Choose vehicles",
+        "description": "Which vehicles should be tracked?",
+        "data": {
+          "vehicles": "Vehicles"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in again",
+        "description": "The login expired. Open [the {app} login page]({link}) and repeat the steps: copy the `…://oauth2redirect/…?code=…` line from the browser console and paste it here.",
+        "data": {
+          "code": "Redirect link or code"
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "That code was not accepted. It works only once and for a few minutes: get a fresh one.",
+      "cannot_connect": "Could not reach the Stellantis servers. Try again."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "no_vehicles": "No vehicles found on this account.",
+      "reauth_successful": "Logged in again."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Update interval (minutes)",
+          "store_locations": "Store start and stop coordinates of trips"
+        },
+        "data_description": {
+          "scan_interval": "How often to check for new trips.",
+          "store_locations": "Off by default. Coordinates are stored in Home Assistant's storage only."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "trips": {
+        "name": "Trips"
+      }
+    },
+    "sensor": {
+      "last_trip_distance": {
+        "name": "Last trip distance"
+      },
+      "last_trip_consumption": {
+        "name": "Last trip consumption"
+      },
+      "last_trip_end": {
+        "name": "Last trip ended"
+      },
+      "distance_30d": {
+        "name": "Distance (30 days)"
+      },
+      "energy_30d": {
+        "name": "Energy used (30 days)"
+      },
+      "consumption_30d": {
+        "name": "Consumption (30 days)"
+      },
+      "trips_30d": {
+        "name": "Trips (30 days)"
+      },
+      "trips_total": {
+        "name": "Trips stored"
+      },
+      "distance_total": {
+        "name": "Distance stored"
+      },
+      "last_update": {
+        "name": "Last successful update"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Refresh trips",
+      "description": "Check for new trips now.",
+      "fields": {
+        "full": {
+          "name": "Full history",
+          "description": "Re-read the complete history instead of only the recent trips."
+        }
+      }
+    },
+    "get_trips": {
+      "name": "Get trips",
+      "description": "Returns the stored trips of a vehicle as data, newest last.",
+      "fields": {
+        "start_date_time": {
+          "name": "Start",
+          "description": "Only trips from this moment. Default: everything."
+        },
+        "end_date_time": {
+          "name": "End",
+          "description": "Only trips until this moment. Default: now."
+        },
+        "limit": {
+          "name": "Limit",
+          "description": "Maximum number of trips to return (the newest ones)."
+        }
+      }
+    }
+  }
+}

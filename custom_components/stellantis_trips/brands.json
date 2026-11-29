@@ -1,0 +1,1057 @@
+{
+ "MyCitroen": {
+  "configs": {
+   "AR": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "es-AR"
+   },
+   "AT": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "de-AT"
+   },
+   "AU": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "en-AU"
+   },
+   "BE": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "fr-BE"
+   },
+   "BG": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "bg-BG"
+   },
+   "BN": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "en-BN"
+   },
+   "BR": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "pt-BR"
+   },
+   "CH": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "de-CH"
+   },
+   "CL": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "es-CL"
+   },
+   "CO": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "es-CO"
+   },
+   "CR": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "es-CR"
+   },
+   "CY": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "en-CY"
+   },
+   "CZ": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "cs-CZ"
+   },
+   "DE": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "de-DE"
+   },
+   "DK": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "da-DK"
+   },
+   "DZ": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "fr-DZ"
+   },
+   "EC": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "es-EC"
+   },
+   "EE": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "et-EE"
+   },
+   "ES": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "es-ES"
+   },
+   "FI": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "fi-FI"
+   },
+   "FR": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "fr-FR"
+   },
+   "GB": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "en-GB"
+   },
+   "GF": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "fr-GF"
+   },
+   "GP": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "fr-GP"
+   },
+   "GR": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "el-GR"
+   },
+   "HR": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "hr-HR"
+   },
+   "HU": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "hu-HU"
+   },
+   "IE": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "en-IE"
+   },
+   "IN": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "en-IN"
+   },
+   "IR": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "fa-IR"
+   },
+   "IS": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "en-IS"
+   },
+   "IT": {
+    "client_id": "5364defc-80e6-447b-bec6-4af8d1542cae",
+    "client_secret": "iE0cD8bB0yJ0dS6rO3nN1hI2wU7uA5xR4gP7lD6vM0oH0nS8dN",
+    "locale": "it-IT"
+   },
+   "JP": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "ja-JP"
+   },
+   "KR": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "ko-KR"
+   },
+   "LB": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "en-LB"
+   },
+   "LT": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "lt-LT"
+   },
+   "LU": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "fr-LU"
+   },
+   "LV": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "lv-LV"
+   },
+   "MA": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "fr-MA"
+   },
+   "MQ": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "fr-MQ"
+   },
+   "MT": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "en-MT"
+   },
+   "MY": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "en-MY"
+   },
+   "NC": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "fr-NC"
+   },
+   "NL": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "nl-NL"
+   },
+   "NO": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "nb-NO"
+   },
+   "NZ": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "en-NZ"
+   },
+   "PE": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "es-PE"
+   },
+   "PL": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "pl-PL"
+   },
+   "PT": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "pt-PT"
+   },
+   "PY": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "es-PY"
+   },
+   "RE": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "fr-RE"
+   },
+   "RO": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "ro-RO"
+   },
+   "RS": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "sr-RS"
+   },
+   "RU": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "ru-RU"
+   },
+   "SE": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "sv-SE"
+   },
+   "SG": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "en-SG"
+   },
+   "SI": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "sl-SI"
+   },
+   "SK": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "sk-SK"
+   },
+   "TN": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "fr-TN"
+   },
+   "TR": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "tr-TR"
+   },
+   "TW": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "zh-TW"
+   },
+   "UA": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "uk-UA"
+   },
+   "UY": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "es-UY"
+   },
+   "ZA": {
+    "client_id": "49799a4b-f335-4de2-bafb-e198a3f54ef9",
+    "client_secret": "bQ8lW3eC8eG7wG0lN7uR6dE2cY4kW1yD8jJ4tT6aA3qJ5cM3dE",
+    "locale": "en-ZA"
+   }
+  },
+  "oauth_url": "https://idpcvs.citroen.com",
+  "realm": "clientsB2CCitroen",
+  "scheme": "mymacsdk"
+ },
+ "MyDS": {
+  "configs": {
+   "AR": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "es-AR"
+   },
+   "AT": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "de-AT"
+   },
+   "BE": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "fr-BE"
+   },
+   "BG": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "bg-BG"
+   },
+   "BN": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "en-BN"
+   },
+   "CH": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "de-CH"
+   },
+   "CL": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "es-CL"
+   },
+   "CO": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "es-CO"
+   },
+   "CZ": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "cs-CZ"
+   },
+   "DE": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "de-DE"
+   },
+   "DK": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "da-DK"
+   },
+   "ES": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "es-ES"
+   },
+   "FI": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "fi-FI"
+   },
+   "FR": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "fr-FR"
+   },
+   "GB": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "en-GB"
+   },
+   "GF": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "fr-GF"
+   },
+   "GP": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "fr-GP"
+   },
+   "GR": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "el-GR"
+   },
+   "HR": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "hr-HR"
+   },
+   "HU": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "hu-HU"
+   },
+   "IE": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "en-IE"
+   },
+   "IT": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "it-IT"
+   },
+   "JP": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "ja-JP"
+   },
+   "KR": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "ko-KR"
+   },
+   "LU": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "fr-LU"
+   },
+   "MA": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "fr-MA"
+   },
+   "MQ": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "fr-MQ"
+   },
+   "MY": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "en-MY"
+   },
+   "NC": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "fr-NC"
+   },
+   "NL": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "nl-NL"
+   },
+   "NO": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "nb-NO"
+   },
+   "PL": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "pl-PL"
+   },
+   "PT": {
+    "client_id": "cbf74ee7-a303-4c3d-aba3-29f5994e2dfa",
+    "client_secret": "X6bE6yQ3tH1cG5oA6aW4fS6hK0cR0aK5yN2wE4hP8vL8oW5gU3",
+    "locale": "pt-PT"
+   },
+   "RE": {
+    "client_id": "ce43f260-dea6-4471-a473-96950d1ccf67",
+    "client_secret": "wL5fV7sV5cP1lV2lJ2pR0qS7nL2uU8fI8wF3fE8dA7bX5fT3qU",
+    "locale": "fr-RE"
+   },
+   "RO": {
+    "client_id": "ce43f260-dea6-4471-a473-96950d1ccf67",
+    "client_secret": "wL5fV7sV5cP1lV2lJ2pR0qS7nL2uU8fI8wF3fE8dA7bX5fT3qU",
+    "locale": "ro-RO"
+   },
+   "RU": {
+    "client_id": "ce43f260-dea6-4471-a473-96950d1ccf67",
+    "client_secret": "wL5fV7sV5cP1lV2lJ2pR0qS7nL2uU8fI8wF3fE8dA7bX5fT3qU",
+    "locale": "ru-RU"
+   },
+   "SE": {
+    "client_id": "ce43f260-dea6-4471-a473-96950d1ccf67",
+    "client_secret": "wL5fV7sV5cP1lV2lJ2pR0qS7nL2uU8fI8wF3fE8dA7bX5fT3qU",
+    "locale": "sv-SE"
+   },
+   "SG": {
+    "client_id": "ce43f260-dea6-4471-a473-96950d1ccf67",
+    "client_secret": "wL5fV7sV5cP1lV2lJ2pR0qS7nL2uU8fI8wF3fE8dA7bX5fT3qU",
+    "locale": "en-SG"
+   },
+   "SI": {
+    "client_id": "ce43f260-dea6-4471-a473-96950d1ccf67",
+    "client_secret": "wL5fV7sV5cP1lV2lJ2pR0qS7nL2uU8fI8wF3fE8dA7bX5fT3qU",
+    "locale": "sl-SI"
+   },
+   "SK": {
+    "client_id": "ce43f260-dea6-4471-a473-96950d1ccf67",
+    "client_secret": "wL5fV7sV5cP1lV2lJ2pR0qS7nL2uU8fI8wF3fE8dA7bX5fT3qU",
+    "locale": "sk-SK"
+   },
+   "TN": {
+    "client_id": "ce43f260-dea6-4471-a473-96950d1ccf67",
+    "client_secret": "wL5fV7sV5cP1lV2lJ2pR0qS7nL2uU8fI8wF3fE8dA7bX5fT3qU",
+    "locale": "fr-TN"
+   },
+   "TR": {
+    "client_id": "ce43f260-dea6-4471-a473-96950d1ccf67",
+    "client_secret": "wL5fV7sV5cP1lV2lJ2pR0qS7nL2uU8fI8wF3fE8dA7bX5fT3qU",
+    "locale": "tr-TR"
+   }
+  },
+  "oauth_url": "https://idpcvs.driveds.com",
+  "realm": "clientsB2CDS",
+  "scheme": "mymdssdk"
+ },
+ "MyOpel": {
+  "configs": {
+   "AT": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "de-AT"
+   },
+   "BE": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "fr-BE"
+   },
+   "BG": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "bg-BG"
+   },
+   "CH": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "fr-CH"
+   },
+   "CZ": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "cs-CZ"
+   },
+   "DE": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "de-DE"
+   },
+   "DK": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "da-DK"
+   },
+   "EE": {
+    "client_id": "a009239a-ed2a-49f9-9e6f-3f59703d469d",
+    "client_secret": "M5yW4sE5qU6pO6jO4vH2qE0qS6gH6lR6cJ6kW1pE5cM6nM7sS0",
+    "locale": "et-EE"
+   },
+   "ES": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "es-ES"
+   },
+   "FI": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "fi-FI"
+   },
+   "FR": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "fr-FR"
+   },
+   "GF": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "fr-GF"
+   },
+   "GP": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "fr-GP"
+   },
+   "GR": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "el-GR"
+   },
+   "HR": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "hr-HR"
+   },
+   "HU": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "hu-HU"
+   },
+   "IE": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "en-IE"
+   },
+   "IS": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "en-IS"
+   },
+   "IT": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "it-IT"
+   },
+   "JP": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "ja-JP"
+   },
+   "LT": {
+    "client_id": "a009239a-ed2a-49f9-9e6f-3f59703d469d",
+    "client_secret": "M5yW4sE5qU6pO6jO4vH2qE0qS6gH6lR6cJ6kW1pE5cM6nM7sS0",
+    "locale": "lt-LT"
+   },
+   "LU": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "fr-LU"
+   },
+   "LV": {
+    "client_id": "a009239a-ed2a-49f9-9e6f-3f59703d469d",
+    "client_secret": "M5yW4sE5qU6pO6jO4vH2qE0qS6gH6lR6cJ6kW1pE5cM6nM7sS0",
+    "locale": "lv-LV"
+   },
+   "MQ": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "fr-MQ"
+   },
+   "MT": {
+    "client_id": "a009239a-ed2a-49f9-9e6f-3f59703d469d",
+    "client_secret": "M5yW4sE5qU6pO6jO4vH2qE0qS6gH6lR6cJ6kW1pE5cM6nM7sS0",
+    "locale": "en-MT"
+   },
+   "NL": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "nl-NL"
+   },
+   "NO": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "nb-NO"
+   },
+   "NZ": {
+    "client_id": "a009239a-ed2a-49f9-9e6f-3f59703d469d",
+    "client_secret": "M5yW4sE5qU6pO6jO4vH2qE0qS6gH6lR6cJ6kW1pE5cM6nM7sS0",
+    "locale": "en-NZ"
+   },
+   "PL": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "pl-PL"
+   },
+   "PT": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "pt-PT"
+   },
+   "RE": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "fr-RE"
+   },
+   "RO": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "ro-RO"
+   },
+   "RU": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "ru-RU"
+   },
+   "SE": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "sv-SE"
+   },
+   "SG": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "en-SG"
+   },
+   "SI": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "sl-SI"
+   },
+   "SK": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "sk-SK"
+   },
+   "TR": {
+    "client_id": "07364655-93cb-4194-8158-6b035ac2c24c",
+    "client_secret": "F2kK7lC5kF5qN7tM0wT8kE3cW1dP0wC5pI6vC0sQ5iP5cN8cJ8",
+    "locale": "tr-TR"
+   },
+   "TW": {
+    "client_id": "a009239a-ed2a-49f9-9e6f-3f59703d469d",
+    "client_secret": "M5yW4sE5qU6pO6jO4vH2qE0qS6gH6lR6cJ6kW1pE5cM6nM7sS0",
+    "locale": "zh-TW"
+   }
+  },
+  "oauth_url": "https://idpcvs.opel.com",
+  "realm": "clientsB2COpel",
+  "scheme": "mymopsdk"
+ },
+ "MyPeugeot": {
+  "configs": {
+   "AR": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "es-AR"
+   },
+   "AT": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "de-AT"
+   },
+   "AU": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "en-AU"
+   },
+   "BE": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "fr-BE"
+   },
+   "BG": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "bg-BG"
+   },
+   "BR": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "pt-BR"
+   },
+   "CH": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "fr-CH"
+   },
+   "CL": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "es-CL"
+   },
+   "CO": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "es-CO"
+   },
+   "CY": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "en-CY"
+   },
+   "CZ": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "cs-CZ"
+   },
+   "DE": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "de-DE"
+   },
+   "DK": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "da-DK"
+   },
+   "DZ": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "fr-DZ"
+   },
+   "EE": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "et-EE"
+   },
+   "ES": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "es-ES"
+   },
+   "FI": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "fi-FI"
+   },
+   "FR": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "fr-FR"
+   },
+   "GB": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "en-GB"
+   },
+   "GF": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "fr-GF"
+   },
+   "GP": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "fr-GP"
+   },
+   "GR": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "el-GR"
+   },
+   "HR": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "hr-HR"
+   },
+   "HU": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "hu-HU"
+   },
+   "IE": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "en-IE"
+   },
+   "IS": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "en-IS"
+   },
+   "IT": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "it-IT"
+   },
+   "JP": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "ja-JP"
+   },
+   "KR": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "ko-KR"
+   },
+   "LT": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "lt-LT"
+   },
+   "LU": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "fr-LU"
+   },
+   "LV": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "lv-LV"
+   },
+   "MA": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "fr-MA"
+   },
+   "MQ": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "fr-MQ"
+   },
+   "MT": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "en-MT"
+   },
+   "MX": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "es-MX"
+   },
+   "MY": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "en-MY"
+   },
+   "NL": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "nl-NL"
+   },
+   "NO": {
+    "client_id": "1eebc2d5-5df3-459b-a624-20abfcf82530",
+    "client_secret": "T5tP7iS0cO8sC0lA2iE2aR7gK6uE5rF3lJ8pC3nO1pR7tL8vU1",
+    "locale": "nb-NO"
+   },
+   "NZ": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "en-NZ"
+   },
+   "PE": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "es-PE"
+   },
+   "PH": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "en-PH"
+   },
+   "PL": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "pl-PL"
+   },
+   "PT": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "pt-PT"
+   },
+   "RE": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "fr-RE"
+   },
+   "RO": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "ro-RO"
+   },
+   "RU": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "ru-RU"
+   },
+   "SE": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "sv-SE"
+   },
+   "SG": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "en-SG"
+   },
+   "SI": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "sl-SI"
+   },
+   "SK": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "sk-SK"
+   },
+   "TH": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "en-TH"
+   },
+   "TN": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "fr-TN"
+   },
+   "TR": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "tr-TR"
+   },
+   "TW": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "en-TW"
+   },
+   "UA": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "uk-UA"
+   },
+   "UY": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "es-UY"
+   },
+   "ZA": {
+    "client_id": "4166e1cd-f2c1-4a8b-af4a-889a43ed06bd",
+    "client_secret": "bG5vK6vX5xK6gF2pF6mW0sY0xY5vF4kM6nL2eT4uI6bN0bF3tF",
+    "locale": "en-ZA"
+   }
+  },
+  "oauth_url": "https://idpcvs.peugeot.com",
+  "realm": "clientsB2CPeugeot",
+  "scheme": "mymap"
+ },
+ "MyVauxhall": {
+  "configs": {
+   "GB": {
+    "client_id": "122f3511-4f74-4a0c-bcda-af2f3b2e3a65",
+    "client_secret": "N1iY3jO4jI1sF2yS6yJ3rG7xQ4kL4kK1dO3xT5uX6dF3kW8gI6",
+    "locale": "en-GB"
+   }
+  },
+  "oauth_url": "https://idpcvs.vauxhall.co.uk",
+  "realm": "clientsB2CVauxhall",
+  "scheme": "mymvxsdk"
+ }
+}
