@@ -17,7 +17,7 @@
       },
       "code": {
         "title": "Log in to {app}",
-        "description": "Home Assistant never sees your password. Do this on a **desktop browser**:\n\n1. Open [the {app} login page]({link}) and press **F12** to open the developer tools. Open the **Network** tab and enable **Preserve log**.\n2. Log in and click the last confirm button. Nothing visible happens, that is normal.\n3. Open the **Console** tab, expand the message `Failed to launch '<URL>' because the scheme does not have a registered handler` and copy the last line that looks like `…://oauth2redirect/…?code=…`.\n4. Paste that whole line (or only the code) below. The code is valid for only a few minutes and works once.",
+        "description": "Home Assistant never sees your password. Do this on a **desktop browser**:\n\n1. Open [the {app} login page]({link}) and press **F12** to open the developer tools. Open the **Network** tab and enable **Preserve log**.\n2. Log in and click the last confirm button. Nothing visible happens, that is normal.\n3. Open the **Console** tab, expand the message starting with `Failed to launch` (the scheme has no registered handler) and copy the last line that looks like `…://oauth2redirect/…?code=…`.\n4. Paste that whole line (or only the code) below. The code is valid for only a few minutes and works once.",
         "data": {
           "code": "Redirect link or code"
         }

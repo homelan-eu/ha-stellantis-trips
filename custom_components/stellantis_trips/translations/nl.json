@@ -17,7 +17,7 @@
       },
       "code": {
         "title": "Inloggen bij {app}",
-        "description": "Home Assistant ziet nooit je wachtwoord. Doe dit in een **desktopbrowser**:\n\n1. Open [de inlogpagina van {app}]({link}) en druk op **F12** voor de ontwikkelaarstools. Open het tabblad **Network** en zet **Preserve log** aan.\n2. Log in en klik op de laatste bevestigingsknop. Er lijkt niets te gebeuren, dat klopt.\n3. Open het tabblad **Console**, klap de melding `Failed to launch '<URL>' because the scheme does not have a registered handler` open en kopieer de laatste regel die eruitziet als `…://oauth2redirect/…?code=…`.\n4. Plak die hele regel (of alleen de code) hieronder. De code is maar enkele minuten geldig en werkt één keer.",
+        "description": "Home Assistant ziet nooit je wachtwoord. Doe dit in een **desktopbrowser**:\n\n1. Open [de inlogpagina van {app}]({link}) en druk op **F12** voor de ontwikkelaarstools. Open het tabblad **Network** en zet **Preserve log** aan.\n2. Log in en klik op de laatste bevestigingsknop. Er lijkt niets te gebeuren, dat klopt.\n3. Open het tabblad **Console**, klap de melding die begint met `Failed to launch` (the scheme has no registered handler) open en kopieer de laatste regel die eruitziet als `…://oauth2redirect/…?code=…`.\n4. Plak die hele regel (of alleen de code) hieronder. De code is maar enkele minuten geldig en werkt één keer.",
         "data": {
           "code": "Doorverwijzing of code"
         }
