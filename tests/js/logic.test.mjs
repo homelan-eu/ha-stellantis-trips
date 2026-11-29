@@ -75,8 +75,8 @@ test("csv escapes quotes and blanks", () => {
 
 test("mapTrips keeps trips with at least one point and drops bad values", () => {
   const out = mapTrips([
-    { id: "a", start_lat: 52.3731, start_lon: 4.8926, stop_lat: 52.3791, stop_lon: 4.9003 },
-    { id: "b", stop_lat: 52, stop_lon: 5 },
+    { id: "a", start_lat: 52.3731, start_lon: 4.8926, end_lat: 52.3791, end_lon: 4.9003 },
+    { id: "b", end_lat: 52, end_lon: 5 },
     { id: "c" },
     { id: "d", start_lat: "x", start_lon: 5 },
     { id: "e", start_lat: 0, start_lon: 0 },
@@ -84,6 +84,11 @@ test("mapTrips keeps trips with at least one point and drops bad values", () => 
   assert.deepEqual(out.map((t) => t.id), ["a", "b", "e"]);
   assert.equal(out[1].start, null);
   assert.deepEqual(out[2].start, [0, 0]); // 0,0 is a number, not "missing"
+});
+test("mapTrips ignores the raw stop position, only the derived end point counts", () => {
+  const [t] = mapTrips([{ id: "x", start_lat: 52.3731, start_lon: 4.8926, stop_lat: 52.3731, stop_lon: 4.8926, end_lat: null, end_lon: null }]);
+  assert.deepEqual(t.start, [52.3731, 4.8926]);
+  assert.equal(t.stop, null);
 });
 test("hasPoint rejects NaN and null", () => {
   assert.equal(hasPoint(NaN, 1), false);

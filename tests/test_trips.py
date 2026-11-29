@@ -199,3 +199,68 @@ class StatusPositionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _trip(n, start, stop, km, minute=0):
+    """A stored trip on day n with given (lat, lon) start/stop."""
+    t = trips.normalize_trip(raw_trip(n, distance=km), store_locations=True)
+    t["start_lat"], t["start_lon"] = start
+    if stop is None:
+        t.pop("stop_lat", None)
+        t.pop("stop_lon", None)
+    else:
+        t["stop_lat"], t["stop_lon"] = stop
+    return t
+
+
+HOME, WORK, MID = (52.3731, 4.8926), (52.0907, 5.1214), (52.3105, 4.7683)
+
+
+class EndPointTests(unittest.TestCase):
+    def test_next_trips_start_wins_over_copied_stop(self):
+        # the real pattern: 32 km trip whose "stop" is just the start again
+        ordered = [_trip(1, HOME, HOME, 32.5), _trip(2, WORK, WORK, 32.2)]
+        self.assertEqual(trips.trip_end(ordered, 0), (*WORK, "next_start"))
+
+    def test_next_start_also_fixes_a_halfway_stop(self):
+        ordered = [_trip(1, HOME, MID, 32.5), _trip(2, WORK, WORK, 32.2)]
+        self.assertEqual(trips.trip_end(ordered, 0)[2], "next_start")
+        self.assertEqual(trips.trip_end(ordered, 0)[:2], WORK)
+
+    def test_last_trip_with_copied_stop_has_no_end(self):
+        ordered = [_trip(1, HOME, HOME, 32.5)]
+        self.assertIsNone(trips.trip_end(ordered, 0))
+
+    def test_last_trip_with_a_different_stop_is_reported(self):
+        ordered = [_trip(1, HOME, WORK, 32.5)]
+        self.assertEqual(trips.trip_end(ordered, 0), (*WORK, "reported"))
+
+    def test_very_short_trip_may_end_where_it_started(self):
+        ordered = [_trip(1, HOME, HOME, 0.1)]
+        self.assertEqual(trips.trip_end(ordered, 0)[2], "reported")
+
+    def test_no_stop_and_no_next_trip(self):
+        self.assertIsNone(trips.trip_end([_trip(1, HOME, None, 5)], 0))
+
+    def test_next_trip_without_start_falls_back_to_reported(self):
+        nxt = _trip(2, HOME, None, 5)
+        del nxt["start_lat"], nxt["start_lon"]
+        self.assertEqual(trips.trip_end([_trip(1, HOME, WORK, 20), nxt], 0)[2], "reported")
+
+    def test_annotate_ends_keeps_raw_data_and_adds_fields(self):
+        ordered = [_trip(1, HOME, HOME, 32.5), _trip(2, WORK, WORK, 32.2)]
+        out = trips.annotate_ends(ordered)
+        self.assertEqual((out[0]["end_lat"], out[0]["end_source"]), (WORK[0], "next_start"))
+        self.assertIsNone(out[1]["end_lat"])
+        self.assertEqual(out[0]["stop_lat"], HOME[0])  # raw value untouched
+        self.assertNotIn("end_lat", ordered[0])  # input not mutated
+
+    def test_last_position_skips_untrustworthy_newest_trip(self):
+        store = {t["id"]: t for t in [_trip(1, HOME, HOME, 32.5), _trip(2, WORK, WORK, 32.2)]}
+        pos = trips.last_position(store)
+        # newest trip's stop is a copy of its start -> use the end of the previous trip (= its start)
+        self.assertEqual((pos["latitude"], pos["longitude"]), WORK)
+
+    def test_distance_helper(self):
+        self.assertAlmostEqual(trips.distance_m(*HOME, *HOME), 0, places=3)
+        self.assertGreater(trips.distance_m(*HOME, *WORK), 20000)

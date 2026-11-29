@@ -162,3 +162,16 @@ async def test_map_on_with_locations_is_enabled_and_coordinates_are_sent(
 def test_defaults_are_private() -> None:
     assert const.DEFAULT_SHOW_MAP is False
     assert const.DEFAULT_STORE_LOCATIONS is False
+
+
+async def test_websocket_adds_derived_end_points(hass: HomeAssistant, hass_ws_client) -> None:
+    first, second = recent_trip(1, 30), recent_trip(2, 5)
+    # the API "ended" the first trip where it started, but the second one started elsewhere
+    first["stopPosition"] = first["startPosition"]
+    second["startPosition"] = {"geometry": {"type": "Point", "coordinates": [5.1214, 52.0907]}}
+    await setup_entry(hass, make_entry(store_locations=True), [first, second])
+    result = await _ws_result(hass, hass_ws_client)
+    one, two = result["vehicles"][0]["trips"]
+    assert (one["end_lat"], one["end_lon"], one["end_source"]) == (52.0907, 5.1214, "next_start")
+    assert one["stop_lat"] == one["start_lat"]  # raw data is still there
+    assert two["end_source"] == "reported"

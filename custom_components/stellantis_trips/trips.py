@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from math import asin, cos, radians, sin, sqrt
 from typing import Any
 
 Trip = dict[str, Any]
@@ -159,6 +160,62 @@ def event_fields(trip: Trip) -> tuple[str, str]:
     return summary, "\n".join(lines)
 
 
+# The API very often reports the *start* position again as the stop position of a trip (also for
+# trips of 30 km), and sometimes a point halfway. The start position of the next trip is where the
+# car really stood, so that is what the end point is derived from.
+SAME_PLACE_M = 150
+SHORT_TRIP_KM = 0.5
+
+
+def distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Great-circle distance in metres."""
+    p1, p2 = radians(lat1), radians(lat2)
+    a = sin((p2 - p1) / 2) ** 2 + cos(p1) * cos(p2) * sin(radians(lon2 - lon1) / 2) ** 2
+    return 2 * 6371000 * asin(sqrt(a))
+
+
+def _point(trip: Trip, prefix: str) -> tuple[float, float] | None:
+    lat, lon = trip.get(f"{prefix}_lat"), trip.get(f"{prefix}_lon")
+    return (lat, lon) if lat is not None and lon is not None else None
+
+
+def trip_end(ordered: list[Trip], index: int) -> tuple[float, float, str] | None:
+    """Best known end point of ``ordered[index]`` -> (lat, lon, source) or None.
+
+    ``next_start``: where the next trip began. ``reported``: the API's stop position, only
+    trusted when it differs from the start (or the trip was very short).
+    """
+    trip = ordered[index]
+    if index + 1 < len(ordered):
+        following = _point(ordered[index + 1], "start")
+        if following:
+            return (*following, "next_start")
+    start, stop = _point(trip, "start"), _point(trip, "stop")
+    if stop is None:
+        return None
+    if start is not None and distance_m(*start, *stop) < SAME_PLACE_M:
+        km = trip.get("distance_km")
+        if km is not None and km >= SHORT_TRIP_KM:
+            return None  # a real trip that "ended where it started": the API copied the start
+    return (*stop, "reported")
+
+
+def annotate_ends(trips: list[Trip]) -> list[Trip]:
+    """Copies of the (sorted) trips with ``end_lat``, ``end_lon`` and ``end_source``."""
+    result = []
+    for index, trip in enumerate(trips):
+        end = trip_end(trips, index)
+        result.append(
+            {
+                **trip,
+                "end_lat": end[0] if end else None,
+                "end_lon": end[1] if end else None,
+                "end_source": end[2] if end else None,
+            }
+        )
+    return result
+
+
 def parse_status_position(body: dict[str, Any] | None) -> dict[str, Any] | None:
     """Current position from a vehicle status answer (GeoJSON ``lastPosition``)."""
     position = (body or {}).get("lastPosition")
@@ -181,12 +238,15 @@ def parse_status_position(body: dict[str, Any] | None) -> dict[str, Any] | None:
 
 
 def last_position(store: TripStore) -> dict[str, Any] | None:
-    """Where the car was last seen: the stop point of the newest trip that has one."""
-    for trip in reversed(sorted_trips(store)):
-        if trip.get("stop_lat") is not None and trip.get("stop_lon") is not None:
+    """Where the car was last known to be: the newest trip end point that can be trusted."""
+    ordered = sorted_trips(store)
+    for index in range(len(ordered) - 1, -1, -1):
+        end = trip_end(ordered, index)
+        if end:
+            trip = ordered[index]
             return {
-                "latitude": trip["stop_lat"],
-                "longitude": trip["stop_lon"],
+                "latitude": end[0],
+                "longitude": end[1],
                 "at": trip.get("stopped_at") or trip["started_at"],
                 "source": "last_trip",
             }

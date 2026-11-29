@@ -24,7 +24,7 @@ for (let i = 0; i < 40; i++) {
   odo += km;
   trips.push({ id: `t${i}`, started_at: `2026-11-${String(day).padStart(2, "0")}T${String(7 + (i % 11)).padStart(2, "0")}:15:00+00:00`,
     stopped_at: `2026-11-${String(day).padStart(2, "0")}T${String(7 + (i % 11)).padStart(2, "0")}:45:00+00:00`,
-    start_lat: 52.30 + (i % 7) * 0.01, start_lon: 4.85 + (i % 5) * 0.01, ...(i % 4 === 0 ? {} : { stop_lat: 52.32 + (i % 6) * 0.01, stop_lon: 4.88 + (i % 3) * 0.01 }), distance_km: km, energy_wh: i % 9 === 0 ? null : km * (150 + (i % 5) * 12), duration_s: 1800,
+    start_lat: 52.30 + (i % 7) * 0.01, start_lon: 4.85 + (i % 5) * 0.01, ...(i % 4 === 0 ? {} : { end_lat: 52.32 + (i % 6) * 0.01, end_lon: 4.88 + (i % 3) * 0.01 }), distance_km: km, energy_wh: i % 9 === 0 ? null : km * (150 + (i % 5) * 12), duration_s: 1800,
     consumption_kwh_100km: i % 9 === 0 ? null : 15 + (i % 5) * 1.2, avg_speed_kmh: 20 + (i % 6) * 8, start_odometer_km: odo });
 }
 const answer = { vehicles: [{ id: "v1", name: "Opel 012345", trips }], show_map: true };

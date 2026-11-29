@@ -20,7 +20,7 @@ from .const import (
     DEFAULT_STORE_LOCATIONS,
     DOMAIN,
 )
-from .trips import sorted_trips
+from .trips import annotate_ends, sorted_trips
 
 PANEL_URL_PATH = "stellantis-trips"
 PANEL_WEBCOMPONENT = "stellantis-trips-panel"
@@ -43,7 +43,7 @@ def _vehicle_rows(hass: HomeAssistant) -> list[dict[str, Any]]:
                 {
                     "id": vehicle["id"],
                     "name": f"{label} {ident[-6:]}",
-                    "trips": sorted_trips(coordinator.trips.get(vehicle["id"], {})),
+                    "trips": annotate_ends(sorted_trips(coordinator.trips.get(vehicle["id"], {}))),
                 }
             )
     return rows

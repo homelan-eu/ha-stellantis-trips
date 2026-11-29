@@ -437,18 +437,17 @@ async def test_enabling_locations_backfills_old_trips_with_full_refresh(
         assert trips_of_entry()["trip-001"]["start_lat"] == 52.3731
 
 
-async def test_position_tracker_follows_newest_trip_with_a_stop_point(hass: HomeAssistant) -> None:
+async def test_position_tracker_uses_where_the_next_trip_started(hass: HomeAssistant) -> None:
     older = recent_trip(1, 30)
     newer = recent_trip(2, 5)
     newer["stopPosition"] = {"geometry": {"type": "Point", "coordinates": [4.3113, 52.0799]}}
-    no_position = recent_trip(3, 1)
-    del no_position[
-        "stopPosition"
-    ]  # newest trip without a stop point must not hide the last known one
-    await setup_entry(hass, make_entry(**{CONF_STORE_LOCATIONS: True}), [older, newer, no_position])
+    newest = recent_trip(3, 1)  # no stop point at all; it started at the default 52.3731 / 4.8926
+    del newest["stopPosition"]
+    await setup_entry(hass, make_entry(**{CONF_STORE_LOCATIONS: True}), [older, newer, newest])
     state = hass.states.get(entity_id(hass, "device_tracker", "position"))
-    assert state.attributes["latitude"] == 52.0799
-    assert state.attributes["longitude"] == 4.3113
+    # the newest trip has no usable end, so the end of the trip before it counts: where the
+    # newest trip started (the API's own stop of that earlier trip is not trusted over this)
+    assert (state.attributes["latitude"], state.attributes["longitude"]) == (52.3731, 4.8926)
     assert state.attributes["source_type"] == "gps"
     assert state.attributes["position_source"] == "last_trip"
     assert state.attributes["position_at"]

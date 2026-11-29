@@ -103,12 +103,14 @@ export function csv(rows) {
 export const hasPoint = (lat, lon) =>
   typeof lat === "number" && typeof lon === "number" && Number.isFinite(lat) && Number.isFinite(lon);
 
-// Trips that can be drawn: at least a start or a stop point.
+// Trips that can be drawn: at least a start or an end point. The end point is the one the
+// backend worked out (start of the next trip), not the API's own stop position, which is often
+// just a copy of the start.
 export function mapTrips(rows) {
   const out = [];
   for (const r of rows) {
     const start = hasPoint(r.start_lat, r.start_lon) ? [r.start_lat, r.start_lon] : null;
-    const stop = hasPoint(r.stop_lat, r.stop_lon) ? [r.stop_lat, r.stop_lon] : null;
+    const stop = hasPoint(r.end_lat, r.end_lon) ? [r.end_lat, r.end_lon] : null;
     if (start || stop) out.push({ id: r.id, start, stop });
   }
   return out;
