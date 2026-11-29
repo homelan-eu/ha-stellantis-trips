@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
@@ -29,7 +30,9 @@ async def test_panel_registered_with_title_and_icon(hass: HomeAssistant) -> None
     assert panel.sidebar_icon == "mdi:car-clock"
     assert panel.require_admin is False
     assert panel.config["_panel_custom"]["name"] == "stellantis-trips-panel"
-    assert panel.config["_panel_custom"]["module_url"].endswith("/stellantis-trips-panel.js")
+    url = panel.config["_panel_custom"]["module_url"]
+    manifest = json.loads((PKG / "manifest.json").read_text())
+    assert url.endswith(f"/stellantis-trips-panel.js?v={manifest['version']}")
 
 
 async def test_panel_title_defaults_to_english(hass: HomeAssistant) -> None:
@@ -102,7 +105,7 @@ def test_frontend_files_and_icons_exist() -> None:
 
 def test_panel_imports_its_logic_module_by_relative_path() -> None:
     source = (FRONTEND_DIR / "stellantis-trips-panel.js").read_text()
-    assert 'from "./trips-logic.js"' in source
+    assert "import(`./trips-logic.js${VERSION}`)" in source  # relative, versioned
 
 
 async def test_panel_can_be_switched_off_and_on(hass: HomeAssistant) -> None:

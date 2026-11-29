@@ -7,7 +7,7 @@ import { join, extname } from "node:path";
 const root = "/work/custom_components/stellantis_trips/frontend";
 const mime = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".png": "image/png" };
 const server = http.createServer((req, res) => {
-  const path = req.url === "/" ? "/index.html" : req.url;
+  const path = req.url === "/" ? "/index.html" : req.url.split("?")[0];
   try {
     const data = readFileSync(path === "/index.html" ? "/work/tests/js/index.html" : join(root, path));
     res.writeHead(200, { "content-type": mime[extname(path)] || "text/plain" });
@@ -38,6 +38,8 @@ for (const [lang, scheme] of [["nl", "light"], ["en", "dark"]]) {
   const page = await browser.newPage({ viewport: { width: 1100, height: 800 }, colorScheme: scheme });
   const errors = [];
   const tileUrls = [];
+  const helperUrls = [];
+  page.on("request", (rq) => /trips-logic|leaflet\.(js|css)/.test(rq.url()) && helperUrls.push(rq.url()));
   page.on("request", (rq) => /tile|basemaps/.test(rq.url()) && tileUrls.push(rq.url()));
   await page.route("**/*.basemaps.cartocdn.com/**", (route) => route.fulfill({ contentType: "image/png", body: PNG }));
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -61,6 +63,7 @@ for (const [lang, scheme] of [["nl", "light"], ["en", "dark"]]) {
   const tileHosts = new Set(tileUrls.map((u) => new URL(u).hostname.replace(/^[a-d]\./, "")));
   check(tileUrls.length > 0 && [...tileHosts].every((h) => h === "basemaps.cartocdn.com"), `${lang}: tiles only from carto (${[...tileHosts]})`);
   check(tileUrls.every((u) => u.includes(scheme === "dark" ? "/dark_all/" : "/voyager/")), `${lang}/${scheme}: tile style matches theme`);
+  check(helperUrls.length >= 2 && helperUrls.every((u) => u.includes("?v=9.9.9")), `${lang}: helper files carry the version (${helperUrls.length})`);
   // map: markers appear, selecting a trip narrows it, clicking again restores
   await page.waitForFunction(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll(".leaflet-marker-icon, .leaflet-interactive").length > 0);
   const marks = () => page.evaluate(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll(".leaflet-marker-icon, path.leaflet-interactive").length);

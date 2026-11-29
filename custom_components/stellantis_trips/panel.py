@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +26,7 @@ PANEL_URL_PATH = "stellantis-trips"
 PANEL_WEBCOMPONENT = "stellantis-trips-panel"
 STATIC_URL = f"/{DOMAIN}_static"
 FRONTEND_DIR = Path(__file__).parent / "frontend"
+VERSION = json.loads((Path(__file__).parent / "manifest.json").read_text())["version"]
 DATA_PANEL = f"{DOMAIN}_panel_registered"
 DATA_ASSETS = f"{DOMAIN}_assets_registered"
 
@@ -82,7 +84,7 @@ async def async_register_panel(hass: HomeAssistant, title: str) -> None:
         hass,
         webcomponent_name=PANEL_WEBCOMPONENT,
         frontend_url_path=PANEL_URL_PATH,
-        module_url=f"{STATIC_URL}/{PANEL_WEBCOMPONENT}.js",
+        module_url=f"{STATIC_URL}/{PANEL_WEBCOMPONENT}.js?v={VERSION}",
         sidebar_title=title,
         sidebar_icon="mdi:car-clock",
         require_admin=False,

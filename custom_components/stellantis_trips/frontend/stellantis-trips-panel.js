@@ -1,4 +1,8 @@
-import { applyFilters, sortRows, totals, flatten, fmtDuration, localDay, csv, mapTrips, boundsOf } from "./trips-logic.js";
+// The integration appends ?v=<version> to this module's URL. Everything it loads gets the same
+// suffix, so after an update the browser cannot keep serving stale copies of the helper files.
+const VERSION = new URL(import.meta.url).search;
+const { applyFilters, sortRows, totals, flatten, fmtDuration, localDay, csv, mapTrips, boundsOf } =
+  await import(`./trips-logic.js${VERSION}`);
 
 const BASE = new URL(".", import.meta.url).href;
 
@@ -9,7 +13,7 @@ function loadLeaflet() {
     leafletPromise = new Promise((resolve, reject) => {
       if (window.L) { resolve(window.L); return; }
       const script = document.createElement("script");
-      script.src = `${BASE}vendor/leaflet.js`;
+      script.src = `${BASE}vendor/leaflet.js${VERSION}`;
       script.onload = () => resolve(window.L);
       script.onerror = () => { leafletPromise = null; reject(new Error("leaflet")); };
       document.head.appendChild(script);
@@ -153,7 +157,7 @@ class StellantisTripsPanel extends HTMLElement {
     const root = this.shadowRoot;
     // Keep focus/typing in inputs: only rebuild the results, not the filter bar, when it exists.
     if (!root.querySelector("main")) {
-      root.innerHTML = `<link rel="stylesheet" href="${BASE}vendor/leaflet.css"><style>${STYLE}</style>
+      root.innerHTML = `<link rel="stylesheet" href="${BASE}vendor/leaflet.css${VERSION}"><style>${STYLE}</style>
         <header><button class="menu" id="menu" aria-label="menu">☰</button><h1 id="title"></h1>
           <button class="btn" id="export"></button></header>
         <main><div class="filters" id="filters"></div><div class="mapbox" id="mapbox" hidden><div id="map"></div><div class="maphint" id="maphint"></div></div><div id="results"></div></main>`;
