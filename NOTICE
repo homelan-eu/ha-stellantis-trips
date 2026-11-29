@@ -16,5 +16,6 @@ Peugeot, Citroën, DS Automobiles, Opel or Vauxhall.
 
 The sidebar panel bundles Leaflet 1.9.4 (BSD 2-Clause, licence in
 licenses/leaflet-LICENSE.txt) in custom_components/stellantis_trips/frontend/vendor/.
-Map tiles, when the map option is on, are loaded from CARTO basemaps
-(© OpenStreetMap contributors, ODbL; © CARTO).
+Map tiles, when the map option is on, come from Home Assistant's own map service
+(or, on older Home Assistant versions, from CARTO basemaps); map data
+© OpenStreetMap contributors, ODbL.

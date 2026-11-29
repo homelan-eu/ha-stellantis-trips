@@ -1,8 +1,12 @@
 // The integration appends ?v=<version> to this module's URL. Everything it loads gets the same
 // suffix, so after an update the browser cannot keep serving stale copies of the helper files.
 const VERSION = new URL(import.meta.url).search;
-const { applyFilters, sortRows, totals, flatten, fmtDuration, localDay, csv, mapTrips, boundsOf } =
-  await import(`./trips-logic.js${VERSION}`);
+// Loaded lazily (no top-level await), so the custom element is defined the moment this module
+// runs: Home Assistant creates the panel element right after importing the module.
+let applyFilters, sortRows, totals, flatten, fmtDuration, localDay, csv, mapTrips, boundsOf;
+const logicReady = import(`./trips-logic.js${VERSION}`).then((m) => {
+  ({ applyFilters, sortRows, totals, flatten, fmtDuration, localDay, csv, mapTrips, boundsOf } = m);
+});
 
 const BASE = new URL(".", import.meta.url).href;
 
@@ -126,12 +130,14 @@ class StellantisTripsPanel extends HTMLElement {
 
   async _load() {
     try {
+      await logicReady;
       const res = await this._hass.callWS({ type: "stellantis_trips/get_trips" });
       this._vehicles = res.vehicles;
       this._rows = flatten(res.vehicles);
       this._state = "ready";
       this._showMap = !!res.show_map;
     } catch (e) {
+      console.error("stellantis_trips panel:", e);
       this._state = "error";
     }
     this._render();
@@ -255,6 +261,31 @@ class StellantisTripsPanel extends HTMLElement {
       }));
   }
 
+  async _makeTiles(L) {
+    const attribution = "© <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors";
+    let token = null;
+    try { token = (await this._hass.callWS({ type: "map_tiles/access_token" })).token; } catch { /* old HA */ }
+    if (!token) {
+      return L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}${L.Browser.retina ? "@2x.png" : ".png"}`, {
+        subdomains: "abcd", minZoom: 0, maxZoom: 20,
+        attribution: attribution + ", © <a href='https://carto.com/attributions'>CARTO</a>",
+      });
+    }
+    const layer = L.tileLayer(`${location.origin}/api/map_tiles/raster/{z}/{x}/{y}.png?token={token}`, {
+      maxZoom: 20, maxNativeZoom: 19, attribution, token,
+    });
+    const refresh = async () => {
+      try {
+        layer.options.token = (await this._hass.callWS({ type: "map_tiles/access_token" })).token;
+        layer.redraw();
+      } catch { /* try again later */ }
+    };
+    setInterval(refresh, 20 * 60 * 1000); // tokens are short-lived
+    let last = 0;
+    layer.on("tileerror", () => { if (Date.now() - last > 30000) { last = Date.now(); refresh(); } });
+    return layer;
+  }
+
   async _renderMap(rows) {
     const box = this.shadowRoot.getElementById("mapbox");
     box.hidden = !this._showMap;
@@ -271,13 +302,13 @@ class StellantisTripsPanel extends HTMLElement {
       this._map = L.map(el, { worldCopyJump: true }).setView([52.1, 5.3], 7);
       this._layer = L.layerGroup().addTo(this._map);
     }
-    // Exactly the tile source of Home Assistant's own map card (same host, same style).
-    // openstreetmap.org itself answers 403 because HA sends no Referer header.
+    // Tiles come from Home Assistant itself: since 2026.11 its own map card uses the core
+    // endpoint /api/map_tiles with a short-lived token from the websocket command
+    // map_tiles/access_token. Older Home Assistant versions have no such endpoint, so there we
+    // fall back to the CARTO tiles their map card used before.
     if (!this._tiles) {
-      this._tiles = L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}${L.Browser.retina ? "@2x.png" : ".png"}`, {
-        subdomains: "abcd", minZoom: 0, maxZoom: 20,
-        attribution: "© <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a>, © <a href='https://carto.com/attributions'>CARTO</a>",
-      }).addTo(this._map);
+      this._tiles = await this._makeTiles(L);
+      this._tiles.addTo(this._map);
     }
     // Like HA's map card: the dark theme darkens the light tiles with a filter.
     this.classList.toggle("dark", !!this._hass?.themes?.darkMode);

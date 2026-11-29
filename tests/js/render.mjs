@@ -9,7 +9,7 @@ const mime = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css
 const server = http.createServer((req, res) => {
   const path = req.url === "/" ? "/index.html" : req.url.split("?")[0];
   try {
-    const data = readFileSync(path === "/index.html" ? "/work/tests/js/index.html" : join(root, path));
+    const data = readFileSync(path === "/index.html" ? "/work/tests/js/index.html" : path === "/blank.html" ? "/work/tests/js/blank.html" : join(root, path));
     res.writeHead(200, { "content-type": mime[extname(path)] || "text/plain" });
     res.end(data);
   } catch { res.writeHead(404); res.end(); }
@@ -41,6 +41,7 @@ for (const [lang, scheme] of [["nl", "light"], ["en", "dark"]]) {
   const helperUrls = [];
   page.on("request", (rq) => /trips-logic|leaflet\.(js|css)/.test(rq.url()) && helperUrls.push(rq.url()));
   page.on("request", (rq) => /tile|basemaps/.test(rq.url()) && tileUrls.push(rq.url()));
+  await page.route("**/api/map_tiles/**", (route) => route.fulfill({ contentType: "image/png", body: PNG }));
   await page.route("**/*.basemaps.cartocdn.com/**", (route) => route.fulfill({ contentType: "image/png", body: PNG }));
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -51,7 +52,7 @@ for (const [lang, scheme] of [["nl", "light"], ["en", "dark"]]) {
     window.__toggled = 0;
     el.addEventListener("hass-toggle-menu", () => window.__toggled++);
     el.hass = { language: lang, locale: { language: lang }, themes: { darkMode: scheme === "dark" }, config: { time_zone: "Europe/Amsterdam" },
-      callWS: async (m) => { if (m.type !== "stellantis_trips/get_trips") throw new Error("bad"); return answer; } };
+      callWS: async (m) => { if (m.type === "map_tiles/access_token") return { token: "TESTTOKEN" }; if (m.type !== "stellantis_trips/get_trips") throw new Error("bad"); return answer; } };
     el.narrow = false;
   }, { answer, lang, scheme });
   await page.waitForFunction(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll("tbody tr").length > 0);
@@ -60,9 +61,8 @@ for (const [lang, scheme] of [["nl", "light"], ["en", "dark"]]) {
   check((await rowCount()) === 40, `${lang}: 40 rows`);
   check((await q("h1"))[0] === (lang === "nl" ? "Ritten" : "Trips"), `${lang}: title`);
   await page.screenshot({ path: `/out/panel-${lang}-${scheme}.png` });
-  const tileHosts = new Set(tileUrls.map((u) => new URL(u).hostname.replace(/^[a-d]\./, "")));
-  check(tileUrls.length > 0 && [...tileHosts].every((h) => h === "basemaps.cartocdn.com"), `${lang}: tiles only from carto (${[...tileHosts]})`);
-  check(tileUrls.every((u) => u.includes("/rastertiles/voyager/")), `${lang}/${scheme}: same tile style as HA's map card`);
+  check(tileUrls.length > 0 && tileUrls.every((u) => new URL(u).pathname.startsWith("/api/map_tiles/raster/") && u.includes("token=TESTTOKEN")), `${lang}: tiles come from HA's own tile endpoint with its token (${tileUrls.length})`);
+  check(tileUrls.every((u) => !u.includes("cartocdn") && !u.includes("openstreetmap.org")), `${lang}: no external tile servers`);
   check((await page.evaluate(() => getComputedStyle(document.querySelector("stellantis-trips-panel").shadowRoot.querySelector(".leaflet-tile-pane")).filter !== "none")) === (scheme === "dark"), `${lang}/${scheme}: dark theme filters the tiles`);
   check(helperUrls.length >= 2 && helperUrls.every((u) => u.includes("?v=9.9.9")), `${lang}: helper files carry the version (${helperUrls.length})`);
   // map: markers appear, selecting a trip narrows it, clicking again restores
@@ -114,6 +114,33 @@ await off.evaluate(async (answer) => {
 await off.waitForFunction(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll("tbody tr").length > 0);
 check(await off.evaluate(() => document.querySelector("stellantis-trips-panel").shadowRoot.getElementById("mapbox").hidden), "map hidden when option is off");
 check(leafletRequests.length === 0, "leaflet not even loaded when map is off");
+// HA-like loading: import the module, create the element at once, hand it hass in the same tick
+const race = await browser.newPage({ viewport: { width: 1100, height: 700 } });
+const raceErrors = [];
+race.on("pageerror", (e) => raceErrors.push(String(e)));
+await race.goto("http://localhost:8765/blank.html");
+await race.evaluate(async (answer) => {
+  await import("/stellantis-trips-panel.js?v=1.2.3");
+  const el = document.createElement("stellantis-trips-panel");
+  el.hass = { language: "nl", locale: { language: "nl" }, config: { time_zone: "Europe/Amsterdam" }, callWS: async () => answer };
+  el.narrow = false; el.route = {}; el.panel = {};
+  document.body.appendChild(el);
+}, noMapAnswer);
+await race.waitForFunction(() => document.querySelector("stellantis-trips-panel")?.shadowRoot?.querySelectorAll("tbody tr").length > 0, null, { timeout: 5000 });
+check(raceErrors.length === 0, "module import then immediate element creation renders (no black panel)");
+// old HA without map_tiles: falls back to carto
+const old = await browser.newPage({ viewport: { width: 1100, height: 700 } });
+const oldTiles = [];
+old.on("request", (rq) => /tile|basemaps/.test(rq.url()) && oldTiles.push(rq.url()));
+await old.route("**/*.basemaps.cartocdn.com/**", (route) => route.fulfill({ contentType: "image/png", body: PNG }));
+await old.goto("http://localhost:8765/");
+await old.evaluate(async (answer) => {
+  const el = document.createElement("stellantis-trips-panel"); document.body.appendChild(el);
+  el.hass = { language: "en", locale: { language: "en" }, config: { time_zone: "Europe/Amsterdam" },
+    callWS: async (m) => { if (m.type === "map_tiles/access_token") throw new Error("unknown command"); return answer; } };
+}, answer);
+await old.waitForFunction(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll(".leaflet-tile").length > 0);
+check(oldTiles.length > 0 && oldTiles.every((u) => u.includes("basemaps.cartocdn.com")), "old HA without map_tiles falls back to carto");
 // mobile + error state
 const m = await browser.newPage({ viewport: { width: 390, height: 800 } });
 await m.goto("http://localhost:8765/");

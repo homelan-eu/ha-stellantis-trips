@@ -69,7 +69,7 @@
           "live_position": "Use the car's current position"
         },
         "data_description": {
-          "show_map": "Off by default. The map loads map tiles from CARTO (OpenStreetMap data), so your browser contacts that server.",
+          "show_map": "Off by default. The map gets its tiles from Home Assistant's own map service (2026.11 or newer); older versions load them from CARTO instead.",
           "live_position": "Off by default: the position is then where the newest trip ended. When on, every update makes one extra call to the Stellantis API per vehicle to read the car's current position. If that call fails, the end of the newest trip is used."
         }
       }
