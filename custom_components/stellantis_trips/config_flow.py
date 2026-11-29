@@ -43,10 +43,12 @@ from .const import (
     CONF_BRAND,
     CONF_COUNTRY,
     CONF_SCAN_INTERVAL,
+    CONF_SHOW_PANEL,
     CONF_STORE_LOCATIONS,
     CONF_TOKENS,
     CONF_VEHICLES,
     DEFAULT_SCAN_INTERVAL,
+    DEFAULT_SHOW_PANEL,
     DEFAULT_STORE_LOCATIONS,
     DOMAIN,
     MAX_SCAN_INTERVAL,
@@ -291,6 +293,10 @@ class OptionsFlowHandler(OptionsFlowWithReload):
                     vol.Required(
                         CONF_STORE_LOCATIONS,
                         default=options.get(CONF_STORE_LOCATIONS, DEFAULT_STORE_LOCATIONS),
+                    ): BooleanSelector(),
+                    vol.Required(
+                        CONF_SHOW_PANEL,
+                        default=options.get(CONF_SHOW_PANEL, DEFAULT_SHOW_PANEL),
                     ): BooleanSelector(),
                 }
             ),

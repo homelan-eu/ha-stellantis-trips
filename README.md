@@ -112,7 +112,9 @@ Example: distance driven yesterday, in a script.
 ## Options
 
 - **Update interval** (default 30 minutes, minimum 15).
-- **Store start and stop coordinates** (default off).
+- **Store start and stop coordinates** (default off). Only applies to trips fetched
+  afterwards; run `stellantis_trips.refresh` with `full: true` to re-read older trips.
+- **Show the Trips panel in the sidebar** (default on).
 
 ## Good to know
 

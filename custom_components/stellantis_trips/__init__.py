@@ -17,7 +17,9 @@ from .brands import load_brands
 from .const import (
     CONF_BRAND,
     CONF_COUNTRY,
+    CONF_SHOW_PANEL,
     CONF_TOKENS,
+    DEFAULT_SHOW_PANEL,
     DOMAIN,
     SERVICE_REFRESH,
 )
@@ -75,13 +77,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: StellantisTripsConfigEnt
     entry.runtime_data = coordinator
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    await async_register_panel(hass, "Ritten" if hass.config.language.startswith("nl") else "Trips")
+    if entry.options.get(CONF_SHOW_PANEL, DEFAULT_SHOW_PANEL):
+        await async_register_panel(
+            hass, "Ritten" if hass.config.language.startswith("nl") else "Trips"
+        )
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: StellantisTripsConfigEntry) -> bool:
     """Unload an account."""
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    if unloaded and len(hass.config_entries.async_loaded_entries(DOMAIN)) == 0:
-        async_remove_panel(hass)
+    if unloaded:
+        # keep the panel while another loaded account still wants it
+        others = [
+            e
+            for e in hass.config_entries.async_loaded_entries(DOMAIN)
+            if e.entry_id != entry.entry_id and e.options.get(CONF_SHOW_PANEL, DEFAULT_SHOW_PANEL)
+        ]
+        if not others:
+            async_remove_panel(hass)
     return unloaded

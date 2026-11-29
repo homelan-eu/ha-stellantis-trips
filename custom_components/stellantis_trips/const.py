@@ -15,6 +15,8 @@ DEFAULT_SCAN_INTERVAL = 30  # minutes
 MIN_SCAN_INTERVAL = 15
 MAX_SCAN_INTERVAL = 360
 DEFAULT_STORE_LOCATIONS = False
+CONF_SHOW_PANEL = "show_panel"
+DEFAULT_SHOW_PANEL = True
 
 API_BASE = "https://api.groupe-psa.com"
 VEHICLES_URL = f"{API_BASE}/connectedcar/v4/user/vehicles"

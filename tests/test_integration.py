@@ -398,3 +398,39 @@ async def test_diagnostics_hide_secrets(hass: HomeAssistant) -> None:
     text = str(await async_get_config_entry_diagnostics(hass, entry))
     for secret in ("ACCESS", "REFRESH", VIN, "veh-hash-1"):
         assert secret not in text
+
+
+async def test_enabling_locations_backfills_old_trips_with_full_refresh(
+    hass: HomeAssistant,
+) -> None:
+    entry = make_entry()
+    old = recent_trip(1, 24 * 20)  # 20 days old: outside the 2-day overlap
+    new = recent_trip(2, 3)
+    everything = [old, new]
+
+    async def api(_client, vehicle_id, since=None):
+        """Like the real API: only trips from `since` on."""
+        if since is None:
+            return everything
+        return [t for t in everything if t["startedAt"] >= since.strftime("%Y-%m-%dT%H:%M:%SZ")]
+
+    def trips_of_entry():
+        return entry.runtime_data.trips["veh-hash-1"]
+
+    entry.add_to_hass(hass)
+    with patch(f"{CLIENT}.async_get_trips", new=api):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        assert "start_lat" not in trips_of_entry()["trip-001"]
+        coordinator = entry.runtime_data
+        await coordinator._store.async_save(coordinator._data_to_save())  # as after 10 s
+        hass.config_entries.async_update_entry(entry, options={CONF_STORE_LOCATIONS: True})
+        await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+        # an ordinary refresh only touches recent trips ...
+        assert "start_lat" not in trips_of_entry()["trip-001"]
+        assert "start_lat" in trips_of_entry()["trip-002"]
+        # ... a full refresh fills in the old ones too
+        await hass.services.async_call(DOMAIN, "refresh", {"full": True}, blocking=True)
+        await hass.async_block_till_done()
+        assert trips_of_entry()["trip-001"]["start_lat"] == 52.3731

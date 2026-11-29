@@ -102,3 +102,26 @@ def test_frontend_files_and_icons_exist() -> None:
 def test_panel_imports_its_logic_module_by_relative_path() -> None:
     source = (FRONTEND_DIR / "stellantis-trips-panel.js").read_text()
     assert 'from "./trips-logic.js"' in source
+
+
+async def test_panel_can_be_switched_off_and_on(hass: HomeAssistant) -> None:
+    entry = make_entry(show_panel=False)
+    await setup_entry(hass, entry, [recent_trip(1, 5)])
+    assert PANEL_URL_PATH not in hass.data[frontend.DATA_PANELS]
+
+    async def set_option(value: bool) -> None:
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        with patch(
+            "custom_components.stellantis_trips.api.StellantisClient.async_get_trips",
+            new=AsyncMock(return_value=[recent_trip(1, 5)]),
+        ):
+            await hass.config_entries.options.async_configure(
+                result["flow_id"],
+                {"scan_interval": 30, "store_locations": False, "show_panel": value},
+            )
+            await hass.async_block_till_done()
+
+    await set_option(True)
+    assert PANEL_URL_PATH in hass.data[frontend.DATA_PANELS]
+    await set_option(False)
+    assert PANEL_URL_PATH not in hass.data[frontend.DATA_PANELS]

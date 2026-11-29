@@ -52,11 +52,13 @@
       "init": {
         "data": {
           "scan_interval": "Ververstijd (minuten)",
-          "store_locations": "Begin- en eindcoördinaten van ritten bewaren"
+          "store_locations": "Begin- en eindcoördinaten van ritten bewaren",
+          "show_panel": "Paneel Ritten in de zijbalk tonen"
         },
         "data_description": {
           "scan_interval": "Hoe vaak er op nieuwe ritten wordt gecontroleerd.",
-          "store_locations": "Standaard uit. Coördinaten staan alleen in de opslag van Home Assistant."
+          "store_locations": "Standaard uit. Coördinaten staan alleen in de opslag van Home Assistant.",
+          "show_panel": "Standaard aan. Zet uit als je alleen de sensoren en de kalender wilt."
         }
       }
     }
