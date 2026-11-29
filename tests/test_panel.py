@@ -1,0 +1,104 @@
+"""Tests for the sidebar panel: registration, assets and the websocket command."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from unittest.mock import AsyncMock, patch
+
+from homeassistant.components import frontend
+from homeassistant.core import HomeAssistant
+from homeassistant.setup import async_setup_component
+from test_integration import VIN, make_entry, recent_trip, setup_entry
+
+from custom_components.stellantis_trips.const import DOMAIN
+from custom_components.stellantis_trips.panel import (
+    FRONTEND_DIR,
+    PANEL_URL_PATH,
+    async_register_panel,
+)
+
+PKG = Path(__file__).resolve().parents[1] / "custom_components/stellantis_trips"
+
+
+async def test_panel_registered_with_title_and_icon(hass: HomeAssistant) -> None:
+    hass.config.language = "nl"
+    await setup_entry(hass, make_entry(), [recent_trip(1, 5)])
+    panel = hass.data[frontend.DATA_PANELS][PANEL_URL_PATH]
+    assert panel.sidebar_title == "Ritten"
+    assert panel.sidebar_icon == "mdi:car-clock"
+    assert panel.require_admin is False
+    assert panel.config["_panel_custom"]["name"] == "stellantis-trips-panel"
+    assert panel.config["_panel_custom"]["module_url"].endswith("/stellantis-trips-panel.js")
+
+
+async def test_panel_title_defaults_to_english(hass: HomeAssistant) -> None:
+    await setup_entry(hass, make_entry(), [recent_trip(1, 5)])
+    assert hass.data[frontend.DATA_PANELS][PANEL_URL_PATH].sidebar_title == "Trips"
+
+
+async def test_panel_removed_on_unload_and_returns_on_reload(hass: HomeAssistant) -> None:
+    entry = make_entry()
+    await setup_entry(hass, entry, [recent_trip(1, 5)])
+    assert PANEL_URL_PATH in hass.data[frontend.DATA_PANELS]
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert PANEL_URL_PATH not in hass.data[frontend.DATA_PANELS]
+    await setup_entry_again(hass, entry)
+    assert PANEL_URL_PATH in hass.data[frontend.DATA_PANELS]
+
+
+async def setup_entry_again(hass: HomeAssistant, entry) -> None:
+    with patch(
+        "custom_components.stellantis_trips.api.StellantisClient.async_get_trips",
+        new=AsyncMock(return_value=[recent_trip(1, 5)]),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+
+async def test_websocket_returns_all_trips_without_secrets(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    trips = [recent_trip(n, 100 - n * 10) for n in range(1, 6)]
+    await setup_entry(hass, make_entry(), trips)
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": f"{DOMAIN}/get_trips"})
+    msg = await client.receive_json()
+    assert msg["success"]
+    (vehicle,) = msg["result"]["vehicles"]
+    assert vehicle["name"] == f"Opel {VIN[-6:]}"
+    assert len(vehicle["trips"]) == 5
+    starts = [t["started_at"] for t in vehicle["trips"]]
+    assert starts == sorted(starts)
+    assert {"distance_km", "energy_wh", "consumption_kwh_100km", "duration_s"} <= set(
+        vehicle["trips"][0]
+    )
+    blob = str(msg)
+    assert VIN not in blob and "REFRESH" not in blob and "ACCESS" not in blob
+
+
+async def test_websocket_without_entries_returns_empty(hass: HomeAssistant, hass_ws_client) -> None:
+    assert await async_setup_component(hass, "http", {})
+    assert await async_setup_component(hass, "websocket_api", {})
+    await async_register_panel(hass, "Trips")
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": f"{DOMAIN}/get_trips"})
+    msg = await client.receive_json()
+    assert msg["success"] and msg["result"] == {"vehicles": []}
+
+
+def test_frontend_files_and_icons_exist() -> None:
+    assert (FRONTEND_DIR / "stellantis-trips-panel.js").is_file()
+    assert (FRONTEND_DIR / "trips-logic.js").is_file()
+    for name in ("icon.png", "icon@2x.png"):
+        data = (PKG / "brand" / name).read_bytes()
+        assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    # PNG width/height live in the IHDR chunk
+    for name, size in (("icon.png", 256), ("icon@2x.png", 512)):
+        data = (PKG / "brand" / name).read_bytes()
+        assert int.from_bytes(data[16:20], "big") == size == int.from_bytes(data[20:24], "big")
+
+
+def test_panel_imports_its_logic_module_by_relative_path() -> None:
+    source = (FRONTEND_DIR / "stellantis-trips-panel.js").read_text()
+    assert 'from "./trips-logic.js"' in source

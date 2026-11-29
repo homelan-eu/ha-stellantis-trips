@@ -3,10 +3,11 @@
   "name": "Stellantis Trips",
   "codeowners": ["@homelan-eu"],
   "config_flow": true,
+  "dependencies": ["http", "panel_custom", "websocket_api"],
   "documentation": "https://github.com/homelan-eu/ha-stellantis-trips",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/homelan-eu/ha-stellantis-trips/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

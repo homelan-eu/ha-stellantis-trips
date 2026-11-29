@@ -1,0 +1,98 @@
+// Renders the panel with a mock `hass` in headless Chromium: screenshots + behaviour checks.
+import { chromium } from "playwright";
+import http from "node:http";
+import { readFileSync } from "node:fs";
+import { join, extname } from "node:path";
+
+const root = "/work/custom_components/stellantis_trips/frontend";
+const mime = { ".js": "text/javascript", ".html": "text/html" };
+const server = http.createServer((req, res) => {
+  const path = req.url === "/" ? "/index.html" : req.url;
+  try {
+    const data = readFileSync(path === "/index.html" ? "/work/tests/js/index.html" : join(root, path));
+    res.writeHead(200, { "content-type": mime[extname(path)] || "text/plain" });
+    res.end(data);
+  } catch { res.writeHead(404); res.end(); }
+});
+await new Promise((r) => server.listen(8765, r));
+
+const trips = [];
+let odo = 21000;
+for (let i = 0; i < 40; i++) {
+  const day = 1 + (i % 28);
+  const km = 3 + ((i * 7) % 45);
+  odo += km;
+  trips.push({ id: `t${i}`, started_at: `2026-11-${String(day).padStart(2, "0")}T${String(7 + (i % 11)).padStart(2, "0")}:15:00+00:00`,
+    stopped_at: `2026-11-${String(day).padStart(2, "0")}T${String(7 + (i % 11)).padStart(2, "0")}:45:00+00:00`,
+    distance_km: km, energy_wh: i % 9 === 0 ? null : km * (150 + (i % 5) * 12), duration_s: 1800,
+    consumption_kwh_100km: i % 9 === 0 ? null : 15 + (i % 5) * 1.2, avg_speed_kmh: 20 + (i % 6) * 8, start_odometer_km: odo });
+}
+const answer = { vehicles: [{ id: "v1", name: "Opel 012345", trips }] };
+
+const browser = await chromium.launch();
+const fails = [];
+const check = (c, m) => { if (!c) { fails.push(m); console.log("FAIL", m); } else console.log("ok  ", m); };
+for (const [lang, scheme] of [["nl", "light"], ["en", "dark"]]) {
+  const page = await browser.newPage({ viewport: { width: 1100, height: 800 }, colorScheme: scheme });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.goto("http://localhost:8765/");
+  await page.evaluate(async ({ answer, lang }) => {
+    const el = document.createElement("stellantis-trips-panel");
+    document.body.appendChild(el);
+    window.__toggled = 0;
+    el.addEventListener("hass-toggle-menu", () => window.__toggled++);
+    el.hass = { language: lang, locale: { language: lang }, config: { time_zone: "Europe/Amsterdam" },
+      callWS: async (m) => { if (m.type !== "stellantis_trips/get_trips") throw new Error("bad"); return answer; } };
+    el.narrow = false;
+  }, { answer, lang });
+  await page.waitForFunction(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll("tbody tr").length > 0);
+  const q = (sel) => page.evaluate((s) => [...document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll(s)].map((e) => e.textContent.trim()), sel);
+  const rowCount = async () => (await q("tbody tr")).length;
+  check((await rowCount()) === 40, `${lang}: 40 rows`);
+  check((await q("h1"))[0] === (lang === "nl" ? "Ritten" : "Trips"), `${lang}: title`);
+  await page.screenshot({ path: `/out/panel-${lang}-${scheme}.png` });
+  // sort by distance twice
+  await page.evaluate(() => [...document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll("thead th")][1].click());
+  let firsts = (await q("tbody tr td:nth-child(2)")).map((s) => parseFloat(s.replace(",", ".")));
+  check(firsts[0] >= firsts[1] && firsts[1] >= firsts[firsts.length - 1], `${lang}: sort desc by distance`);
+  await page.evaluate(() => [...document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll("thead th")][1].click());
+  firsts = (await q("tbody tr td:nth-child(2)")).map((s) => parseFloat(s.replace(",", ".")));
+  check(firsts[0] <= firsts[1], `${lang}: sort asc by distance`);
+  // filter: min km 30 and typing keeps focus
+  await page.evaluate(() => { const i = document.querySelector("stellantis-trips-panel").shadowRoot.getElementById("f-min"); i.focus(); i.value = "30"; i.dispatchEvent(new Event("input")); });
+  const n = await rowCount();
+  check(n > 0 && n < 40, `${lang}: min km filter reduces rows (${n})`);
+  check(await page.evaluate(() => document.querySelector("stellantis-trips-panel").shadowRoot.activeElement?.id === "f-min"), `${lang}: input keeps focus`);
+  const footer = (await q("tfoot td"))[0];
+  check(footer.includes(String(n)), `${lang}: footer total counts selection (${footer})`);
+  // no results
+  await page.evaluate(() => { const i = document.querySelector("stellantis-trips-panel").shadowRoot.getElementById("f-min"); i.value = "999"; i.dispatchEvent(new Event("input")); });
+  check((await q(".empty")).length === 1, `${lang}: empty state`);
+  await page.evaluate(() => document.querySelector("stellantis-trips-panel").shadowRoot.getElementById("f-reset").click());
+  check((await rowCount()) === 40, `${lang}: reset restores all`);
+  await page.evaluate(() => document.querySelector("stellantis-trips-panel").shadowRoot.getElementById("menu").click());
+  check((await page.evaluate(() => window.__toggled)) === 1, `${lang}: menu button fires hass-toggle-menu`);
+  check(errors.length === 0, `${lang}: no console errors ${errors.join("|")}`);
+  await page.close();
+}
+// mobile + error state
+const m = await browser.newPage({ viewport: { width: 390, height: 800 } });
+await m.goto("http://localhost:8765/");
+await m.evaluate(async (answer) => {
+  const el = document.createElement("stellantis-trips-panel"); document.body.appendChild(el);
+  el.hass = { language: "nl", locale: { language: "nl" }, config: { time_zone: "Europe/Amsterdam" }, callWS: async () => answer };
+}, answer);
+await m.waitForFunction(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll("tbody tr").length > 0);
+await m.screenshot({ path: "/out/panel-mobile.png" });
+const e = await browser.newPage();
+await e.goto("http://localhost:8765/");
+await e.evaluate(async () => {
+  const el = document.createElement("stellantis-trips-panel"); document.body.appendChild(el);
+  el.hass = { language: "en", config: {}, callWS: async () => { throw new Error("x"); } };
+});
+await e.waitForFunction(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelector(".state")?.textContent.includes("Could not"));
+check(true, "error state shown");
+await browser.close(); server.close();
+if (fails.length) { console.log(fails.length, "failures"); process.exit(1); }

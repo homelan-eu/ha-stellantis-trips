@@ -22,6 +22,7 @@ from .const import (
     SERVICE_REFRESH,
 )
 from .coordinator import TripsCoordinator
+from .panel import async_register_panel, async_remove_panel
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -74,9 +75,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: StellantisTripsConfigEnt
     entry.runtime_data = coordinator
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await async_register_panel(hass, "Ritten" if hass.config.language.startswith("nl") else "Trips")
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: StellantisTripsConfigEntry) -> bool:
     """Unload an account."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded and len(hass.config_entries.async_loaded_entries(DOMAIN)) == 0:
+        async_remove_panel(hass)
+    return unloaded

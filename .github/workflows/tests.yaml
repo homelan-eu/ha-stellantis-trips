@@ -17,3 +17,7 @@ jobs:
       - run: ruff format --check .
       - run: mypy custom_components --ignore-missing-imports
       - run: pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test tests/js/logic.test.mjs
