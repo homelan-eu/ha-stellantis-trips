@@ -77,6 +77,7 @@ const STYLE = `
   tfoot td { font-weight: 600; border-top: 2px solid var(--divider-color); background: var(--secondary-background-color); }
   .muted { color: var(--secondary-text-color); }
   .empty, .state { padding: 24px; text-align: center; color: var(--secondary-text-color); }
+  :host(.dark) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
   .mapbox { margin-bottom: 16px; }
   #map { height: 340px; border-radius: 12px; border: 1px solid var(--divider-color); z-index: 0; }
   .maphint { font-size: 12px; color: var(--secondary-text-color); margin: 4px 2px 0; }
@@ -270,17 +271,16 @@ class StellantisTripsPanel extends HTMLElement {
       this._map = L.map(el, { worldCopyJump: true }).setView([52.1, 5.3], 7);
       this._layer = L.layerGroup().addTo(this._map);
     }
-    // Same tile source and styles as Home Assistant's own map card (CARTO, OpenStreetMap data).
+    // Exactly the tile source of Home Assistant's own map card (same host, same style).
     // openstreetmap.org itself answers 403 because HA sends no Referer header.
-    const dark = !!this._hass?.themes?.darkMode;
-    if (this._tilesDark !== dark) {
-      if (this._tiles) this._tiles.remove();
-      this._tiles = L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/${dark ? "dark_all" : "voyager"}/{z}/{x}/{y}{r}.png`, {
-        subdomains: "abcd", maxZoom: 20,
-        attribution: "© <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors © <a href='https://carto.com/attributions'>CARTO</a>",
+    if (!this._tiles) {
+      this._tiles = L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}${L.Browser.retina ? "@2x.png" : ".png"}`, {
+        subdomains: "abcd", minZoom: 0, maxZoom: 20,
+        attribution: "© <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a>, © <a href='https://carto.com/attributions'>CARTO</a>",
       }).addTo(this._map);
-      this._tilesDark = dark;
     }
+    // Like HA's map card: the dark theme darkens the light tiles with a filter.
+    this.classList.toggle("dark", !!this._hass?.themes?.darkMode);
     this._layer.clearLayers();
     for (const trip of trips) {
       if (trip.start && trip.stop) L.polyline([trip.start, trip.stop], { color: "#0097a7", weight: 3, opacity: 0.7, dashArray: "6 6" }).addTo(this._layer);

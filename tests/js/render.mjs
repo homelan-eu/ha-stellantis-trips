@@ -62,7 +62,8 @@ for (const [lang, scheme] of [["nl", "light"], ["en", "dark"]]) {
   await page.screenshot({ path: `/out/panel-${lang}-${scheme}.png` });
   const tileHosts = new Set(tileUrls.map((u) => new URL(u).hostname.replace(/^[a-d]\./, "")));
   check(tileUrls.length > 0 && [...tileHosts].every((h) => h === "basemaps.cartocdn.com"), `${lang}: tiles only from carto (${[...tileHosts]})`);
-  check(tileUrls.every((u) => u.includes(scheme === "dark" ? "/dark_all/" : "/voyager/")), `${lang}/${scheme}: tile style matches theme`);
+  check(tileUrls.every((u) => u.includes("/rastertiles/voyager/")), `${lang}/${scheme}: same tile style as HA's map card`);
+  check((await page.evaluate(() => getComputedStyle(document.querySelector("stellantis-trips-panel").shadowRoot.querySelector(".leaflet-tile-pane")).filter !== "none")) === (scheme === "dark"), `${lang}/${scheme}: dark theme filters the tiles`);
   check(helperUrls.length >= 2 && helperUrls.every((u) => u.includes("?v=9.9.9")), `${lang}: helper files carry the version (${helperUrls.length})`);
   // map: markers appear, selecting a trip narrows it, clicking again restores
   await page.waitForFunction(() => document.querySelector("stellantis-trips-panel").shadowRoot.querySelectorAll(".leaflet-marker-icon, .leaflet-interactive").length > 0);
